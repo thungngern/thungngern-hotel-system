@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0a58ca">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Hotel PRO">
-    <title>Hotel System PRO v7.0 - Supabase Cloud</title>
+    <title>Hotel System PRO v7.2 - Supabase Cloud</title>
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="./assets/icon-192.png">
@@ -25,7 +25,10 @@
             --bg-main: #f4f6f9; --card-bg: #ffffff;
         }
         * { box-sizing: border-box; }
-        html, body { background: var(--bg-main); font-family: 'Prompt', sans-serif; color: #212529; overflow-x: hidden; max-width: 100vw; }
+        html, body { background: var(--bg-main); font-family: 'Prompt', sans-serif; color: #212529; overflow-x: clip; max-width: 100vw; }
+        .modal { z-index: 1060; }
+        .modal-backdrop { z-index: 1055; }
+        .modal-content { background-color: #ffffff; }
 
         .header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: white; padding: 18px 0; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 1.25rem; }
         .stat-card { border-radius: 12px; border: none; transition: 0.25s; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
@@ -124,7 +127,9 @@
         .table-timeline-container { overflow-x: auto; background: white; border-radius: 12px; -webkit-overflow-scrolling: touch; }
         .timeline-table th, .timeline-table td { min-width: 42px; text-align: center; vertical-align: middle; padding: 7px 4px; border: 1px solid #dee2e6; font-size: 0.82rem; }
         .timeline-table th { background-color: #f8f9fa; color: #495057; font-weight: 500; }
+        .timeline-table thead th { position: sticky; top: 0; z-index: 3; }
         .sticky-col { position: sticky; left: 0; background: #ffffff !important; z-index: 2; border-right: 2px solid #dee2e6 !important; font-weight: 600; width: 78px; min-width: 78px; }
+        .timeline-table thead th.sticky-col { z-index: 4; }
         .cell-occupied { background-color: var(--danger) !important; color: white; border-radius: 6px; box-shadow: inset 0 0 0 2px white; }
         .cell-reserved { background-color: var(--warning) !important; color: black; border-radius: 6px; box-shadow: inset 0 0 0 2px white; }
         .cell-monthly { background-color: var(--monthly) !important; color: white; border-radius: 6px; box-shadow: inset 0 0 0 2px white; }
@@ -189,6 +194,7 @@
 
         /* Mobile Tuning (<= 576px) */
         @media (max-width: 576px) {
+            #userRoleBadge { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             .header { padding: 12px 0; margin-bottom: 0.75rem; }
             .header h3 { font-size: 1.15rem; }
             .content-card { padding: 12px; border-radius: 12px; }
@@ -274,7 +280,7 @@
                 <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-circle d-inline-block mb-3">
                     <i class="bi bi-buildings-fill fs-1"></i>
                 </div>
-                <h4 class="fw-bold text-dark mb-1">HOTEL SYSTEM PRO <span class="badge bg-primary align-middle fs-6">v7.0</span></h4>
+                <h4 class="fw-bold text-dark mb-1">HOTEL SYSTEM PRO <span class="badge bg-primary align-middle fs-6">v7.2</span></h4>
                 <p class="text-muted small">ระบบบริหารห้องพักโรงแรม (รายวัน • รายเดือน • Agoda • Cloud Realtime)</p>
             </div>
 
@@ -287,15 +293,16 @@
                     <label class="form-label small fw-bold text-secondary">ชื่อผู้ใช้งาน หรือ อีเมล (Username / Email)</label>
                     <div class="input-group">
                         <span class="input-group-text bg-light"><i class="bi bi-person-circle"></i></span>
-                        <input type="text" id="loginEmail" class="form-control" autocomplete="username" placeholder="เช่น nid, boy หรือ thungngernowner" required>
+                        <input type="text" id="loginEmail" class="form-control" autocomplete="username" placeholder="ชื่อผู้ใช้ หรือ อีเมล" required>
                     </div>
-                    <div class="form-text small text-muted">พนักงานพิมพ์แค่ชื่อสั้นๆ (ไม่ต้องใส่ @thungngern.com) ส่วนเจ้าของใช้ <code>thungngernowner</code> ได้เลย</div>
+                    <div class="form-text small text-muted">พนักงานพิมพ์แค่ชื่อผู้ใช้สั้นๆ (ไม่ต้องใส่ @thungngern.com)</div>
                 </div>
                 <div class="mb-4">
                     <label class="form-label small fw-bold text-secondary">รหัสผ่าน (Password)</label>
                     <div class="input-group">
                         <span class="input-group-text bg-light"><i class="bi bi-key"></i></span>
-                        <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
+                        <input type="password" id="loginPassword" class="form-control" autocomplete="current-password" placeholder="••••••••" required>
+                        <button type="button" class="btn btn-outline-secondary" onclick="togglePasswordVisibility('loginPassword', this)" title="แสดง/ซ่อนรหัสผ่าน" tabindex="-1"><i class="bi bi-eye"></i></button>
                     </div>
                 </div>
                 <button type="submit" id="btnLogin" class="btn btn-primary w-100 py-2 fw-bold rounded-pill shadow-sm">
@@ -304,7 +311,7 @@
             </form>
 
             <div class="mt-4 pt-3 border-top text-center text-muted small">
-                <i class="bi bi-shield-check text-success me-1"></i> ปลอดภัยด้วย Firebase Authentication &amp; Cloud Realtime
+                <i class="bi bi-shield-check text-success me-1"></i> ปลอดภัยด้วย Supabase Authentication &amp; Cloud Realtime
             </div>
         </div>
     </div>
@@ -317,7 +324,7 @@
                 <div>
                     <h3 class="fw-bold mb-0 text-white d-flex align-items-center gap-2">
                         <i class="bi bi-buildings-fill text-warning"></i> HOTEL SYSTEM PRO
-                        <span class="badge bg-light text-primary" style="font-size:0.65rem;">v7.0</span>
+                        <span class="badge bg-light text-primary" style="font-size:0.65rem;">v7.2</span>
                     </h3>
                     <p class="mb-0 opacity-75 small text-light">กะเช้า 08:01–17:00 | กะดึก 17:01–08:00 | Cloud Realtime</p>
                 </div>
@@ -368,9 +375,10 @@
                     </ul>
 
                     <div class="d-flex flex-wrap gap-2 align-items-center toolbar-actions-wrap">
-                        <div class="input-group input-group-sm shadow-sm toolbar-search-box" style="width: 200px; border-radius: 12px; overflow: hidden;">
+                        <div class="input-group input-group-sm shadow-sm toolbar-search-box" style="width: 220px; border-radius: 12px; overflow: hidden;">
                             <span class="input-group-text bg-white border-0"><i class="bi bi-search text-muted"></i></span>
-                            <input type="text" id="searchInput" class="form-control border-0 bg-white" placeholder="ค้นหาชื่อ, เบอร์, ห้อง..." onkeyup="filterRooms()">
+                            <input type="text" id="searchInput" class="form-control border-0 bg-white" placeholder="ค้นหาชื่อ, เบอร์, ห้อง..." oninput="filterRooms()">
+                            <button type="button" id="btnClearSearch" class="btn btn-white bg-white border-0 text-muted d-none px-2" onclick="clearSearchFilter()" title="ล้างคำค้นหา"><i class="bi bi-x-circle-fill"></i></button>
                         </div>
                         <button class="btn btn-warning btn-sm shadow-sm rounded-pill px-3 text-dark fw-bold" onclick="openSummaryModal()"><i class="bi bi-wallet2"></i> สรุปรายได้</button>
                         <button class="btn btn-sm shadow-sm rounded-pill px-3 fw-bold text-white" style="background-color: var(--monthly);" onclick="openMonthlyBillingModal()"><i class="bi bi-calendar2-check"></i> บิลรายเดือน</button>
@@ -378,9 +386,10 @@
                         <div class="dropdown d-none" id="dataDropdownWrapper">
                             <button class="btn btn-sm shadow-sm rounded-pill px-3 dropdown-toggle fw-bold text-white" style="background-color: #1e293b; border: none;" type="button" data-bs-toggle="dropdown"><i class="bi bi-hdd-stack-fill"></i> ข้อมูล</button>
                             <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
-                                <li><a class="dropdown-item fw-bold text-dark" href="#" onclick="openStaffManagerModal()"><i class="bi bi-people-fill me-2"></i> จัดการบัญชีพนักงาน</a></li>
+                                <li><button type="button" class="dropdown-item fw-bold text-dark" onclick="openStaffManagerModal()"><i class="bi bi-people-fill me-2"></i> จัดการบัญชีพนักงาน</button></li>
+                                <li><button type="button" class="dropdown-item fw-bold text-warning-emphasis" onclick="openChangePasswordModal()"><i class="bi bi-key-fill me-2"></i> เปลี่ยนรหัสผ่านของฉัน</button></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item fw-bold text-primary" href="#" onclick="exportData()"><i class="bi bi-cloud-download me-2"></i> สำรองข้อมูล (Backup)</a></li>
+                                <li><button type="button" class="dropdown-item fw-bold text-primary" onclick="exportData()"><i class="bi bi-cloud-download me-2"></i> สำรองข้อมูล (Backup)</button></li>
                                 <li id="restoreDivider"><hr class="dropdown-divider"></li>
                                 <li id="restoreMenuItem"><label class="dropdown-item fw-bold text-success mb-0" style="cursor: pointer;"><i class="bi bi-cloud-upload me-2"></i> กู้คืนข้อมูล (Restore)<input type="file" id="importFile" accept=".json" class="d-none" onchange="importData(event)"></label></li>
                             </ul>
@@ -875,7 +884,7 @@
                                                     <option value="qr">โอนเงิน / QR Code</option>
                                                 </select>
 
-                                                <button class="btn btn-success w-100 fw-bold shadow-sm rounded-pill" onclick="receiveAdditionalPayment()">บันทึกรับเงินเข้าระบบ</button>
+                                                <button type="button" id="btnReceiveAdditionalPay" class="btn btn-success w-100 fw-bold shadow-sm rounded-pill" onclick="receiveAdditionalPayment()">บันทึกรับเงินเข้าระบบ</button>
                                             </div>
                                             <div class="p-3 border rounded-3 h-100 bg-light d-flex align-items-center justify-content-center text-center d-none" id="partialMsgSection">
                                                 <p class="text-muted small mb-0" id="partialMsgText"></p>
@@ -936,7 +945,7 @@
                                                         </select>
                                                     </div>
 
-                                                    <button type="button" class="btn btn-danger w-100 fw-bold rounded-pill shadow-sm" onclick="checkoutMonthly()">
+                                                    <button type="button" id="btnCheckoutMonthly" class="btn btn-danger w-100 fw-bold rounded-pill shadow-sm" onclick="checkoutMonthly()">
                                                         ยืนยันเคลียร์มัดจำและ Check-out รายเดือน
                                                     </button>
                                                 </div>
@@ -986,7 +995,7 @@
                         <div id="resChkEarlyWrap" class="alert alert-warning py-2 px-3 small mb-3 d-none">
                             <div class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i> คิวจองนี้มีวันเข้าพักในอนาคต (<span id="resChkOrigCin"></span>)</div>
                             <div class="form-check mb-0">
-                                <input class="form-check-input" type="checkbox" id="resChkShiftCinToday" checked>
+                                <input class="form-check-input" type="checkbox" id="resChkShiftCinToday" checked onchange="refreshResChkSummary()">
                                 <label class="form-check-label" for="resChkShiftCinToday">เลื่อนวันเข้าพัก (Check-in) มาเป็นวันนี้และคำนวณค่าห้องใหม่ตามจริง</label>
                             </div>
                         </div>
@@ -1018,7 +1027,7 @@
 
                         <div class="d-flex gap-2">
                             <button type="button" class="btn btn-outline-secondary fw-bold py-2 px-3 rounded-pill" onclick="backToRoomModalFrom('reservationCheckinModal')">ย้อนกลับ</button>
-                            <button type="button" class="btn btn-success flex-fill fw-bold py-2 rounded-pill shadow-sm" onclick="confirmReservationCheckin()">
+                            <button type="button" id="btnConfirmResCheckin" class="btn btn-success flex-fill fw-bold py-2 rounded-pill shadow-sm" onclick="confirmReservationCheckin()">
                                 <i class="bi bi-check-circle-fill me-1"></i> ยืนยันเช็คอินและบันทึกเงิน
                             </button>
                         </div>
@@ -1055,7 +1064,7 @@
                         </div>
                         <div class="d-flex gap-2">
                             <button type="button" class="btn btn-outline-secondary fw-bold py-2 px-3 rounded-pill" onclick="backToRoomModalFrom('cancelBookingModal')">ยกเลิก</button>
-                            <button type="button" class="btn btn-danger flex-fill fw-bold py-2 rounded-pill shadow-sm" onclick="confirmCancelBooking()">
+                            <button type="button" id="btnConfirmCancelBooking" class="btn btn-danger flex-fill fw-bold py-2 rounded-pill shadow-sm" onclick="confirmCancelBooking()">
                                 ยืนยันลบคิวจอง
                             </button>
                         </div>
@@ -1204,45 +1213,48 @@
                     <div class="modal-body p-3 p-md-4 bg-light">
                         <div class="bg-white p-3 rounded-3 border shadow-sm mb-3">
                             <h6 class="fw-bold text-primary mb-2"><i class="bi bi-person-plus-fill me-1"></i> สร้างบัญชีพนักงานใหม่ (1 คลิก)</h6>
-                            <div class="small text-muted mb-2">พิมพ์ชื่อสั้น (เช่น <code>nid</code> ระบบจะเติม <code>@thungngern.com</code> ให้อัตโนมัติ) พร้อมรหัสผ่าน 6 ตัวขึ้นไป</div>
+                            <div class="small text-muted mb-2">พิมพ์ชื่อสั้น (เช่น <code>DayShift</code> ระบบจะเติม <code>@thungngern.com</code> ให้อัตโนมัติ) พร้อมรหัสผ่าน 6 ตัวขึ้นไป</div>
                             <div class="row g-2 align-items-end">
-                                <div class="col-md-3">
+                                <div class="col-12 col-sm-6 col-md-4">
                                     <label class="small fw-bold">ชื่อผู้ใช้ / อีเมล</label>
-                                    <input type="text" id="staffCreateUsernameInput" class="form-control form-control-sm" placeholder="เช่น nid หรือ nid@thungngern.com">
+                                    <input type="text" id="staffCreateUsernameInput" class="form-control form-control-sm" placeholder="เช่น DayShift">
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-12 col-sm-6 col-md-4">
                                     <label class="small fw-bold">รหัสผ่าน (6+ ตัว)</label>
-                                    <input type="password" id="staffCreatePasswordInput" class="form-control form-control-sm" placeholder="อย่างน้อย 6 ตัวอักษร">
+                                    <div class="input-group input-group-sm">
+                                        <input type="password" id="staffCreatePasswordInput" class="form-control" placeholder="อย่างน้อย 6 ตัวอักษร">
+                                        <button type="button" class="btn btn-outline-secondary" onclick="togglePasswordVisibility('staffCreatePasswordInput', this)" title="แสดง/ซ่อนรหัสผ่าน" tabindex="-1"><i class="bi bi-eye"></i></button>
+                                    </div>
                                 </div>
-                                <div class="col-md-2">
+                                <div class="col-6 col-md-4">
                                     <label class="small fw-bold">ชื่อเล่น/ชื่อ</label>
-                                    <input type="text" id="staffCreateNameInput" class="form-control form-control-sm" placeholder="เช่น พี่นิด">
+                                    <input type="text" id="staffCreateNameInput" class="form-control form-control-sm" placeholder="เช่น พนักงานกะเช้า">
                                 </div>
-                                <div class="col-md-2">
+                                <div class="col-6 col-md-6">
                                     <label class="small fw-bold">ตำแหน่ง</label>
                                     <select id="staffCreateRoleInput" class="form-select form-select-sm">
                                         <option value="staff">พนักงาน</option>
                                         <option value="owner">เจ้าของ</option>
                                     </select>
                                 </div>
-                                <div class="col-md-2 d-grid">
-                                    <button type="button" id="btnCreateStaff" class="btn btn-success btn-sm fw-bold rounded-pill" onclick="createStaffWithPassword()">สร้างบัญชี</button>
+                                <div class="col-12 col-md-6 d-grid">
+                                    <button type="button" id="btnCreateStaff" class="btn btn-success btn-sm fw-bold rounded-pill" onclick="createStaffWithPassword()"><i class="bi bi-person-check-fill me-1"></i> สร้างบัญชี</button>
                                 </div>
                             </div>
                             <details class="mt-3 pt-2 border-top">
                                 <summary class="small text-muted fw-bold" style="cursor:pointer;">ผูกด้วย User UID จาก Supabase Dashboard (กรณีไม่ได้เปิด Edge Function)</summary>
                                 <div class="row g-2 align-items-end mt-1">
-                                    <div class="col-md-3">
+                                    <div class="col-12 col-md-3">
                                         <label class="small fw-bold">User UID (UUID)</label>
                                         <input type="text" id="staffUidInput" class="form-control form-control-sm" placeholder="วาง UUID จาก Supabase Auth">
                                     </div>
-                                    <div class="col-md-3">
+                                    <div class="col-12 col-md-3">
                                         <label class="small fw-bold">อีเมล (Email)</label>
-                                        <input type="email" id="staffEmailInput" class="form-control form-control-sm" placeholder="nid@thungngern.com">
+                                        <input type="email" id="staffEmailInput" class="form-control form-control-sm" placeholder="เช่น DayShift@thungngern.com">
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-6 col-md-2">
                                         <label class="small fw-bold">ชื่อเล่น/ชื่อ</label>
-                                        <input type="text" id="staffNameInput" class="form-control form-control-sm" placeholder="เช่น พี่นิด">
+                                        <input type="text" id="staffNameInput" class="form-control form-control-sm" placeholder="เช่น พนักงานกะเช้า">
                                     </div>
                                     <div class="col-md-2">
                                         <label class="small fw-bold">ตำแหน่ง</label>
@@ -1264,6 +1276,45 @@
                                 <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="loadStaffAccounts()"><i class="bi bi-arrow-clockwise"></i> รีเฟรช</button>
                             </div>
                             <div id="staffAccountsList" class="table-responsive"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Change / Reset Password Modal (v7.1) -->
+        <div class="modal fade" id="changePasswordModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content shadow border-0 rounded-4">
+                    <div class="modal-header bg-dark text-white border-0 rounded-top-4 p-3 px-4">
+                        <div>
+                            <h5 class="fw-bold mb-0" id="cpModalTitle"><i class="bi bi-key-fill text-warning me-2"></i> เปลี่ยนรหัสผ่าน</h5>
+                            <small class="opacity-75" id="cpModalSubtitle">ตั้งรหัสผ่านใหม่อย่างน้อย 6 ตัวอักษร</small>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white m-0" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <input type="hidden" id="cpTargetUid" value="">
+                        <div class="alert alert-info py-2 small mb-3 d-none" id="cpTargetBanner"></div>
+                        <div class="alert alert-danger py-2 small mb-3 d-none" id="cpAlert"></div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">รหัสผ่านใหม่ (6 ตัวขึ้นไป)</label>
+                            <div class="input-group">
+                                <input type="password" id="cpNewPassword" class="form-control" autocomplete="new-password" placeholder="อย่างน้อย 6 ตัวอักษร">
+                                <button type="button" class="btn btn-outline-secondary" onclick="togglePasswordVisibility('cpNewPassword', this)" title="แสดง/ซ่อนรหัสผ่าน" tabindex="-1"><i class="bi bi-eye"></i></button>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold">ยืนยันรหัสผ่านใหม่</label>
+                            <div class="input-group">
+                                <input type="password" id="cpConfirmPassword" class="form-control" autocomplete="new-password" placeholder="พิมพ์รหัสผ่านใหม่อีกครั้ง">
+                                <button type="button" class="btn btn-outline-secondary" onclick="togglePasswordVisibility('cpConfirmPassword', this)" title="แสดง/ซ่อนรหัสผ่าน" tabindex="-1"><i class="bi bi-eye"></i></button>
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="button" id="btnSubmitPasswordChange" class="btn btn-primary fw-bold rounded-pill py-2" onclick="submitPasswordChange()">
+                                <i class="bi bi-check-circle-fill me-1"></i> บันทึกเปลี่ยนรหัสผ่าน
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -1366,7 +1417,37 @@
             currentAccessToken = '';
             pendingDeletedBookingIds.clear();
             lastIncomeSnapshots = {};
+            lastBookingSnapshots = {};
+            lastRoomSnapshots = {};
+            unsyncedTxIds.clear();
+            unsyncedHandoverIds.clear();
+            unsyncedMonthlyBillIds.clear();
+            isActionBusy = false;
+            clearLoginInputs();
         }
+
+        function clearLoginInputs() {
+            const emailEl = document.getElementById('loginEmail');
+            const passEl = document.getElementById('loginPassword');
+            if (emailEl) emailEl.value = '';
+            if (passEl) {
+                passEl.value = '';
+                passEl.type = 'password';
+                const eyeIcon = passEl.parentElement?.querySelector('button i');
+                if (eyeIcon) eyeIcon.className = 'bi bi-eye';
+            }
+        }
+
+        window.togglePasswordVisibility = function(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            if (btn) {
+                const icon = btn.querySelector('i');
+                if (icon) icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+            }
+        };
 
         function escapeHtml(str) {
             return String(str ?? '')
@@ -1381,6 +1462,26 @@
             const num = parseFloat(val);
             if (!isFinite(num) || num <= 0) return 0;
             return Math.round(num * 100) / 100;
+        }
+
+        function parseSignedMoney(val) {
+            const num = parseFloat(val);
+            if (!isFinite(num)) return 0;
+            return Math.round(num * 100) / 100;
+        }
+
+        async function runWithActionLock(btnElOrId, fn) {
+            if (isActionBusy) return;
+            isActionBusy = true;
+            const btn = typeof btnElOrId === 'string' ? document.getElementById(btnElOrId) : btnElOrId;
+            const wasDisabled = btn ? Boolean(btn.disabled) : false;
+            if (btn) btn.disabled = true;
+            try {
+                return await fn();
+            } finally {
+                isActionBusy = false;
+                if (btn) btn.disabled = wasDisabled;
+            }
         }
 
         function generateId() {
@@ -1431,6 +1532,12 @@
         let realtimeReloadTimer = null;
         const pendingDeletedBookingIds = new Set();
         let lastIncomeSnapshots = {};
+        let lastBookingSnapshots = {};
+        let lastRoomSnapshots = {};
+        const unsyncedTxIds = new Set();
+        const unsyncedHandoverIds = new Set();
+        const unsyncedMonthlyBillIds = new Set();
+        let isActionBusy = false;
         let pendingCrmMatch = null;
         let viewHistoryDate = null; // YYYY-MM-DD when Owner is inspecting a past date
         let lastObservedShiftKey = '';
@@ -1493,28 +1600,46 @@
             return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
         }
 
-        function getTodayStr(dateObj = new Date()) {
-            const d = new Date(dateObj);
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
+        function getBangkokParts(dateObj = new Date()) {
+            const bkk = new Date(new Date(dateObj).getTime() + 7 * 3600 * 1000);
+            const year = bkk.getUTCFullYear();
+            const month = String(bkk.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(bkk.getUTCDate()).padStart(2, '0');
+            const hour = bkk.getUTCHours();
+            const minute = bkk.getUTCMinutes();
+            return {
+                year,
+                month,
+                day,
+                hour,
+                minute,
+                dateStr: `${year}-${month}-${day}`
+            };
+        }
+
+        function formatUtcDate(d) {
+            const y = d.getUTCFullYear();
+            const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(d.getUTCDate()).padStart(2, '0');
             return `${y}-${m}-${day}`;
         }
 
+        function getTodayStr(dateObj = new Date()) {
+            return getBangkokParts(dateObj).dateStr;
+        }
+
         function addDaysStr(isoStr, days) {
-            const d = parseLocalDate(isoStr);
-            d.setDate(d.getDate() + days);
-            return getTodayStr(d);
+            const [y, m, d] = String(isoStr || getTodayStr()).split('-').map(Number);
+            const dt = new Date(Date.UTC(y, (m || 1) - 1, (d || 1) + days));
+            return formatUtcDate(dt);
         }
 
         function addMonthsStr(isoStr, months) {
-            const d = parseLocalDate(isoStr);
-            const origDay = d.getDate();
-            d.setDate(1);
-            d.setMonth(d.getMonth() + months);
-            const lastDayOfTargetMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-            d.setDate(Math.min(origDay, lastDayOfTargetMonth));
-            return getTodayStr(d);
+            const [y, m, d] = String(isoStr || getTodayStr()).split('-').map(Number);
+            const dt = new Date(Date.UTC(y, (m || 1) - 1 + months, 1));
+            const lastDay = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 0)).getUTCDate();
+            dt.setUTCDate(Math.min(d || 1, lastDay));
+            return formatUtcDate(dt);
         }
 
         function formatThaiNumericBE(isoStr) {
@@ -1653,10 +1778,10 @@
 
         // --- Shift Calculation (#9: 08:01–17:00 Morning, 17:01–08:00 Night) ---
         function getAccountingShift(dateObj = new Date()) {
-            const d = new Date(dateObj);
-            const timeInMinutes = d.getHours() * 60 + d.getMinutes();
+            const bkk = getBangkokParts(dateObj);
+            const timeInMinutes = bkk.hour * 60 + bkk.minute;
             let shift = 1;
-            let accDate = new Date(d);
+            let dateStr = bkk.dateStr;
 
             if (timeInMinutes >= 481 && timeInMinutes <= 1020) {
                 shift = 1; // 08:01 - 17:00
@@ -1664,9 +1789,9 @@
                 shift = 2; // 17:01 - 23:59
             } else {
                 shift = 2; // 00:00 - 08:00 belongs to previous day's night shift
-                accDate.setDate(accDate.getDate() - 1);
+                dateStr = addDaysStr(bkk.dateStr, -1);
             }
-            return { dateStr: getTodayStr(accDate), shift };
+            return { dateStr, shift };
         }
 
         function emptyShiftObj() {
@@ -1763,8 +1888,10 @@
 
             if (actAmt !== 0 || type === 'checkin' || type === 'checkout') {
                 if (!Array.isArray(transactionsData)) transactionsData = [];
+                const txId = generateId();
+                unsyncedTxIds.add(txId);
                 transactionsData.push({
-                    id: generateId(),
+                    id: txId,
                     timestamp: new Date().toISOString(),
                     dateStr,
                     shift,
@@ -1953,41 +2080,67 @@
             };
         }
 
+        async function fetchAllRows(table, orderCol = null, ascending = true) {
+            const pageSize = 1000;
+            let allRows = [];
+            let from = 0;
+            while (true) {
+                let q = supabase.from(table).select('*');
+                if (orderCol) q = q.order(orderCol, { ascending });
+                const { data, error } = await q.range(from, from + pageSize - 1);
+                if (error) throw error;
+                const batch = data || [];
+                allRows = allRows.concat(batch);
+                if (batch.length < pageSize) break;
+                from += pageSize;
+            }
+            return allRows;
+        }
+
         async function loadAllFromSupabase() {
             if (!supabase || !currentAuthUser) return;
             const pulse = document.getElementById('statusPulse');
             const text = document.getElementById('statusText');
             try {
-                const [roomsRes, bookingsRes, incomeRes, txRes, hoRes, custRes] = await Promise.all([
-                    supabase.from('rooms').select('*'),
-                    supabase.from('bookings').select('*'),
-                    supabase.from('daily_income').select('*'),
-                    supabase.from('transactions').select('*').order('ts', { ascending: true }),
-                    supabase.from('shift_handovers').select('*').order('closed_at', { ascending: true }),
-                    supabase.from('customers').select('*')
+                const [roomsRows, bookingsRows, incomeRows, txRows, hoRows, custRows] = await Promise.all([
+                    fetchAllRows('rooms'),
+                    fetchAllRows('bookings'),
+                    fetchAllRows('daily_income'),
+                    fetchAllRows('transactions', 'ts', true),
+                    fetchAllRows('shift_handovers', 'closed_at', true),
+                    fetchAllRows('customers')
                 ]);
-
-                if (roomsRes.error) throw roomsRes.error;
-                if (bookingsRes.error) throw bookingsRes.error;
-                if (incomeRes.error) throw incomeRes.error;
-                if (txRes.error) throw txRes.error;
-                if (hoRes.error) throw hoRes.error;
-                if (custRes.error) throw custRes.error;
+                const roomsRes = { data: roomsRows };
+                const bookingsRes = { data: bookingsRows };
+                const incomeRes = { data: incomeRows };
+                const txRes = { data: txRows };
+                const hoRes = { data: hoRows };
+                const custRes = { data: custRows };
 
                 const nextRoomMeta = {};
+                const nextRoomSnaps = {};
                 (roomsRes.data || []).forEach(r => {
-                    nextRoomMeta[r.room_num] = {
+                    const m = {
                         cleaning: r.cleaning || 'clean',
                         maintenance: Boolean(r.maintenance),
                         maintenanceNote: r.maintenance_note || ''
                     };
+                    nextRoomMeta[r.room_num] = m;
+                    nextRoomSnaps[r.room_num] = JSON.stringify({
+                        cleaning: m.cleaning,
+                        maintenance: m.maintenance,
+                        maintenance_note: m.maintenanceNote
+                    });
                 });
+                lastRoomSnapshots = nextRoomSnaps;
 
                 const nextRoomsData = {};
                 allRooms.forEach(rm => { nextRoomsData[rm] = []; });
                 const nextHistory = [];
+                const nextBookingSnapshots = {};
 
                 (bookingsRes.data || []).forEach(row => {
+                    nextBookingSnapshots[row.id] = JSON.stringify(bookingToDbRow(row.room_num, dbRowToBooking(row), Boolean(row.is_history || row.status === 'checked_out')));
                     if (row.is_history || row.status === 'checked_out') {
                         const item = dbRowToBooking(row);
                         item.room = row.room_num;
@@ -1999,6 +2152,7 @@
                         nextRoomsData[row.room_num].push(dbRowToBooking(row));
                     }
                 });
+                lastBookingSnapshots = nextBookingSnapshots;
                 Object.keys(nextRoomsData).forEach(rm => {
                     nextRoomsData[rm].sort((a, b) => String(a.cin || '').localeCompare(String(b.cin || '')));
                 });
@@ -2140,24 +2294,47 @@
 
                 if (!supabase || !currentAuthUser) throw new Error('ยังไม่ได้เชื่อมต่อ Supabase');
 
-                // 1. Rooms (26 rows)
-                const roomRows = allRooms.map(rm => {
+                const deleteRowsByColumnValues = async (table, col, values) => {
+                    const uniqueVals = [...new Set(values)].filter(v => v !== undefined && v !== null && v !== '');
+                    for (let i = 0; i < uniqueVals.length; i += 200) {
+                        const chunk = uniqueVals.slice(i, i + 200);
+                        const delRes = await supabase.from(table).delete().in(col, chunk);
+                        if (delRes.error) throw delRes.error;
+                    }
+                };
+
+                // 1. Rooms (upsert only changed rooms or all on fullReplace)
+                const changedRoomRows = [];
+                const changedRoomSnaps = {};
+                allRooms.forEach(rm => {
                     const meta = roomMeta[rm] || { cleaning: 'clean', maintenance: false, maintenanceNote: '' };
-                    return {
-                        room_num: rm,
-                        building: bldg1.includes(rm) ? 1 : 2,
-                        is_twin: twinBeds.includes(rm),
+                    const snapObj = {
                         cleaning: meta.cleaning || 'clean',
                         maintenance: Boolean(meta.maintenance),
-                        maintenance_note: meta.maintenanceNote || '',
-                        updated_at: new Date().toISOString()
+                        maintenance_note: meta.maintenanceNote || ''
                     };
+                    const snap = JSON.stringify(snapObj);
+                    if (fullReplace || lastRoomSnapshots[rm] !== snap) {
+                        changedRoomRows.push({
+                            room_num: rm,
+                            building: bldg1.includes(rm) ? 1 : 2,
+                            is_twin: twinBeds.includes(rm),
+                            ...snapObj,
+                            updated_at: new Date().toISOString()
+                        });
+                        changedRoomSnaps[rm] = snap;
+                    }
                 });
-                const rRes = await supabase.from('rooms').upsert(roomRows, { onConflict: 'room_num' });
-                if (rRes.error) throw rRes.error;
+                if (changedRoomRows.length > 0) {
+                    const rRes = await supabase.from('rooms').upsert(changedRoomRows, { onConflict: 'room_num' });
+                    if (rRes.error) throw rRes.error;
+                    Object.assign(lastRoomSnapshots, changedRoomSnaps);
+                }
 
-                // 2. Bookings (active + reserved + history) + Monthly Bills
-                const bookingRows = [];
+                // 2. Bookings (incremental upserts) + Monthly Bills (insert-only for staff, upsert for fullReplace)
+                const allBookingRows = [];
+                const changedBookingRows = [];
+                const changedSnaps = {};
                 const monthlyBillRows = [];
                 const collectBills = (rm, b) => {
                     if (!Array.isArray(b.monthlyBills)) return;
@@ -2172,42 +2349,60 @@
                             room_num: rm,
                             bill_date: bill.date || bill.billDate || null,
                             rent: parseMoney(bill.rent),
-                            furniture: parseMoney(bill.furniture),
+                            furniture: parseMoney(bill.furnitureRent ?? bill.furniture),
                             water: parseMoney(bill.water),
                             elec_prev: bill.elecPrev !== undefined && bill.elecPrev !== null ? Number(bill.elecPrev) : null,
                             elec_curr: bill.elecCurr !== undefined && bill.elecCurr !== null ? Number(bill.elecCurr) : null,
                             elec_units: Number(bill.elecUnits) || 0,
                             elec_rate: Number(bill.elecRate) || DEFAULT_ELEC_RATE,
-                            elec_total: parseMoney(bill.elecTotal),
+                            elec_total: parseMoney(bill.elec ?? bill.elecTotal),
                             grand_total: parseMoney(bill.total ?? bill.grandTotal),
-                            pay_method: bill.payMethod || 'cash',
+                            pay_method: bill.method || bill.payMethod || 'cash',
                             extra: extraBill
                         });
                     });
                 };
 
+                const pushBookingRow = (rm, b, isHist) => {
+                    const row = bookingToDbRow(rm, b, isHist);
+                    const snap = JSON.stringify(row);
+                    allBookingRows.push(row);
+                    if (fullReplace || lastBookingSnapshots[row.id] !== snap) {
+                        changedBookingRows.push(row);
+                        changedSnaps[row.id] = snap;
+                    }
+                    collectBills(rm, b);
+                };
+
                 allRooms.forEach(rm => {
-                    (roomsData[rm] || []).forEach(b => {
-                        bookingRows.push(bookingToDbRow(rm, b, false));
-                        collectBills(rm, b);
-                    });
+                    (roomsData[rm] || []).forEach(b => pushBookingRow(rm, b, false));
                 });
                 (historyData || []).forEach(h => {
                     const rm = h.room || allRooms[0];
-                    if (allRooms.includes(rm)) {
-                        bookingRows.push(bookingToDbRow(rm, h, true));
-                        collectBills(rm, h);
-                    }
+                    if (allRooms.includes(rm)) pushBookingRow(rm, h, true);
                 });
 
-                if (bookingRows.length > 0) {
-                    const bRes = await supabase.from('bookings').upsert(bookingRows, { onConflict: 'id' });
+                if (changedBookingRows.length > 0) {
+                    const bRes = await supabase.from('bookings').upsert(changedBookingRows, { onConflict: 'id' });
                     if (bRes.error) throw bRes.error;
+                    Object.assign(lastBookingSnapshots, changedSnaps);
                 }
-                if (monthlyBillRows.length > 0) {
-                    const mbRes = await supabase.from('monthly_bills').upsert(monthlyBillRows, { onConflict: 'id' });
-                    if (mbRes.error) throw mbRes.error;
+
+                if (fullReplace) {
+                    if (monthlyBillRows.length > 0) {
+                        const mbRes = await supabase.from('monthly_bills').upsert(monthlyBillRows, { onConflict: 'id' });
+                        if (mbRes.error) throw mbRes.error;
+                    }
+                    unsyncedMonthlyBillIds.clear();
+                } else {
+                    const newBillRows = monthlyBillRows.filter(r => unsyncedMonthlyBillIds.has(r.id));
+                    if (newBillRows.length > 0) {
+                        const mbInsRes = await supabase.from('monthly_bills').insert(newBillRows);
+                        if (mbInsRes.error) throw mbInsRes.error;
+                        newBillRows.forEach(r => unsyncedMonthlyBillIds.delete(r.id));
+                    }
                 }
+
                 if (pendingDeletedBookingIds.size > 0) {
                     const delIds = [...pendingDeletedBookingIds];
                     const delRes = await supabase.from('bookings').delete().in('id', delIds);
@@ -2215,7 +2410,7 @@
                     pendingDeletedBookingIds.clear();
                 }
 
-                // 3. Daily Income (upsert changed days or all on fullReplace)
+                // 3. Daily Income (supports signed values on refund/adjustment)
                 const incomeRows = [];
                 for (const dateStr of Object.keys(incomeData || {})) {
                     const d = incomeData[dateStr];
@@ -2224,15 +2419,15 @@
                     if (fullReplace || lastIncomeSnapshots[dateStr] !== snap) {
                         incomeRows.push({
                             date_str: dateStr,
-                            total: parseMoney(d.total),
-                            cash: parseMoney(d.cash),
-                            qr: parseMoney(d.qr),
-                            agoda: parseMoney(d.agoda),
-                            deposit_deduct: parseMoney(d.depositDeduct),
+                            total: parseSignedMoney(d.total),
+                            cash: parseSignedMoney(d.cash),
+                            qr: parseSignedMoney(d.qr),
+                            agoda: parseSignedMoney(d.agoda),
+                            deposit_deduct: parseSignedMoney(d.depositDeduct),
                             checkins: Number(d.checkins) || 0,
                             checkouts: Number(d.checkouts) || 0,
                             new_books: Number(d.newBooks) || 0,
-                            deposit_total: parseMoney(d.depositTotal),
+                            deposit_total: parseSignedMoney(d.depositTotal),
                             shift1: d.shift1 || emptyShiftObj(),
                             shift2: d.shift2 || emptyShiftObj(),
                             updated_at: new Date().toISOString()
@@ -2247,53 +2442,73 @@
                     });
                 }
 
-                // 4. Transactions (recent or full)
-                const txSource = fullReplace ? (transactionsData || []) : (transactionsData || []).slice(-100);
-                if (txSource.length > 0) {
-                    const txRows = txSource.map(tx => {
-                        const txId = tx.id || generateId();
-                        tx.id = txId;
-                        return {
-                            id: txId,
-                            ts: tx.timestamp || new Date().toISOString(),
-                            date_str: tx.dateStr,
-                            shift: Number(tx.shift) || 1,
-                            tx_type: tx.type || 'other',
-                            room_num: tx.room || '-',
-                            guest_name: tx.guestName || '-',
-                            amount: Number(tx.amount) || 0,
-                            pay_method: tx.payMethod || 'cash',
-                            staff_uid: tx.staffUid || '',
-                            staff_name: tx.staffName || '',
-                            note: tx.note || ''
-                        };
-                    });
-                    const txRes = await supabase.from('transactions').upsert(txRows, { onConflict: 'id' });
-                    if (txRes.error) throw txRes.error;
+                // 4. Transactions (insert-only for new session items; upsert all on fullReplace)
+                const mapTxRow = (tx) => {
+                    const txId = tx.id || generateId();
+                    tx.id = txId;
+                    return {
+                        id: txId,
+                        ts: tx.timestamp || new Date().toISOString(),
+                        date_str: tx.dateStr,
+                        shift: Number(tx.shift) || 1,
+                        tx_type: tx.type || 'other',
+                        room_num: tx.room || '-',
+                        guest_name: tx.guestName || '-',
+                        amount: parseSignedMoney(tx.amount),
+                        pay_method: tx.payMethod || 'cash',
+                        staff_uid: tx.staffUid || '',
+                        staff_name: tx.staffName || '',
+                        note: tx.note || ''
+                    };
+                };
+                if (fullReplace) {
+                    const txRows = (transactionsData || []).map(mapTxRow);
+                    if (txRows.length > 0) {
+                        const txRes = await supabase.from('transactions').upsert(txRows, { onConflict: 'id' });
+                        if (txRes.error) throw txRes.error;
+                    }
+                    unsyncedTxIds.clear();
+                } else {
+                    const newTxRows = (transactionsData || []).filter(tx => tx.id && unsyncedTxIds.has(tx.id)).map(mapTxRow);
+                    if (newTxRows.length > 0) {
+                        const txInsRes = await supabase.from('transactions').insert(newTxRows);
+                        if (txInsRes.error) throw txInsRes.error;
+                        newTxRows.forEach(r => unsyncedTxIds.delete(r.id));
+                    }
                 }
 
-                // 5. Shift Handovers
-                const hoSource = fullReplace ? (handoversData || []) : (handoversData || []).slice(-20);
-                if (hoSource.length > 0) {
-                    const hoRows = hoSource.map(h => {
-                        const hoId = h.id || generateId();
-                        h.id = hoId;
-                        return {
-                            id: hoId,
-                            date_str: h.dateStr,
-                            shift: Number(h.shift) || 1,
-                            staff_uid: h.staffUid || '',
-                            staff_name: h.staffName || '',
-                            system_cash: parseMoney(h.systemCash),
-                            actual_cash: parseMoney(h.actualCash),
-                            cash_diff: Number(h.cashDiff) || 0,
-                            system_qr: parseMoney(h.systemQr),
-                            note: h.note || '',
-                            closed_at: h.closedAt || new Date().toISOString()
-                        };
-                    });
-                    const hoRes = await supabase.from('shift_handovers').upsert(hoRows, { onConflict: 'id' });
-                    if (hoRes.error) throw hoRes.error;
+                // 5. Shift Handovers (insert-only for new handovers; upsert all on fullReplace)
+                const mapHoRow = (h) => {
+                    const hoId = h.id || generateId();
+                    h.id = hoId;
+                    return {
+                        id: hoId,
+                        date_str: h.dateStr,
+                        shift: Number(h.shift) || 1,
+                        staff_uid: h.staffUid || '',
+                        staff_name: h.staffName || '',
+                        system_cash: parseSignedMoney(h.systemCash),
+                        actual_cash: parseMoney(h.actualCash),
+                        cash_diff: parseSignedMoney(h.cashDiff),
+                        system_qr: parseSignedMoney(h.systemQr),
+                        note: h.note || '',
+                        closed_at: h.closedAt || new Date().toISOString()
+                    };
+                };
+                if (fullReplace) {
+                    const hoRows = (handoversData || []).map(mapHoRow);
+                    if (hoRows.length > 0) {
+                        const hoRes = await supabase.from('shift_handovers').upsert(hoRows, { onConflict: 'id' });
+                        if (hoRes.error) throw hoRes.error;
+                    }
+                    unsyncedHandoverIds.clear();
+                } else {
+                    const newHoRows = (handoversData || []).filter(h => h.id && unsyncedHandoverIds.has(h.id)).map(mapHoRow);
+                    if (newHoRows.length > 0) {
+                        const hoInsRes = await supabase.from('shift_handovers').insert(newHoRows);
+                        if (hoInsRes.error) throw hoInsRes.error;
+                        newHoRows.forEach(r => unsyncedHandoverIds.delete(r.id));
+                    }
                 }
 
                 // 6. Customers
@@ -2315,6 +2530,40 @@
                 if (custRows.length > 0) {
                     const cRes = await supabase.from('customers').upsert(custRows, { onConflict: 'customer_key' });
                     if (cRes.error) throw cRes.error;
+                }
+
+                // 7. Full Replace Orphan Cleanup across all 6 tables (FK-safe order)
+                if (fullReplace) {
+                    const [exBills, exBookings, exIncome, exTx, exHo, exCust] = await Promise.all([
+                        fetchAllRows('monthly_bills'),
+                        fetchAllRows('bookings'),
+                        fetchAllRows('daily_income'),
+                        fetchAllRows('transactions'),
+                        fetchAllRows('shift_handovers'),
+                        fetchAllRows('customers')
+                    ]);
+
+                    const keepBillIds = new Set(monthlyBillRows.map(r => r.id));
+                    await deleteRowsByColumnValues('monthly_bills', 'id', exBills.map(r => r.id).filter(id => !keepBillIds.has(id)));
+
+                    const keepBookingIds = new Set(allBookingRows.map(r => r.id));
+                    const orphanBookingIds = exBookings.map(r => r.id).filter(id => !keepBookingIds.has(id));
+                    await deleteRowsByColumnValues('bookings', 'id', orphanBookingIds);
+                    orphanBookingIds.forEach(id => { delete lastBookingSnapshots[id]; });
+
+                    const keepIncomeDates = new Set(Object.keys(incomeData || {}));
+                    const orphanIncomeDates = exIncome.map(r => r.date_str).filter(ds => !keepIncomeDates.has(ds));
+                    await deleteRowsByColumnValues('daily_income', 'date_str', orphanIncomeDates);
+                    orphanIncomeDates.forEach(ds => { delete lastIncomeSnapshots[ds]; });
+
+                    const keepTxIds = new Set((transactionsData || []).map(t => t.id));
+                    await deleteRowsByColumnValues('transactions', 'id', exTx.map(r => r.id).filter(id => !keepTxIds.has(id)));
+
+                    const keepHoIds = new Set((handoversData || []).map(h => h.id));
+                    await deleteRowsByColumnValues('shift_handovers', 'id', exHo.map(r => r.id).filter(id => !keepHoIds.has(id)));
+
+                    const keepCustKeys = new Set(Object.keys(customerData || {}));
+                    await deleteRowsByColumnValues('customers', 'customer_key', exCust.map(r => r.customer_key).filter(k => !keepCustKeys.has(k)));
                 }
 
                 document.getElementById('cloudErrorBanner')?.classList.add('d-none');
@@ -2423,7 +2672,9 @@
         function applyUserRole(role, displayName, userEmail) {
             const isOwner = role === 'owner';
             currentUserRole = isOwner ? 'owner' : 'staff';
-            const label = displayName ? `${displayName} (${userEmail})` : userEmail;
+            const namePart = escapeHtml(displayName || userEmail);
+            const emailPart = displayName && userEmail ? `<span class="d-none d-sm-inline"> (${escapeHtml(userEmail)})</span>` : '';
+            const labelHtml = `${namePart}${emailPart}`;
 
             const roleBadge = document.getElementById('userRoleBadge');
             const roleText = document.getElementById('userRoleText');
@@ -2435,7 +2686,7 @@
 
             if (isOwner) {
                 if (roleBadge) roleBadge.className = "badge bg-warning text-dark p-2 fw-bold d-flex align-items-center gap-1 shadow-sm";
-                if (roleText) roleText.innerHTML = `<i class="bi bi-shield-shaded"></i> เจ้าของ: ${escapeHtml(label)}`;
+                if (roleText) roleText.innerHTML = `<i class="bi bi-shield-shaded"></i> เจ้าของ: ${labelHtml}`;
                 if (dataWrapper) dataWrapper.classList.remove('d-none');
                 if (restoreItem) restoreItem.classList.remove('d-none');
                 if (restoreDiv) restoreDiv.classList.remove('d-none');
@@ -2443,7 +2694,7 @@
                 if (btnExcel) btnExcel.classList.remove('d-none');
             } else {
                 if (roleBadge) roleBadge.className = "badge bg-info text-dark p-2 fw-bold d-flex align-items-center gap-1 shadow-sm";
-                if (roleText) roleText.innerHTML = `<i class="bi bi-person-fill"></i> พนักงาน: ${escapeHtml(label)}`;
+                if (roleText) roleText.innerHTML = `<i class="bi bi-person-fill"></i> พนักงาน: ${labelHtml}`;
                 if (dataWrapper) dataWrapper.classList.add('d-none');
                 if (restoreItem) restoreItem.classList.add('d-none');
                 if (restoreDiv) restoreDiv.classList.add('d-none');
@@ -2667,7 +2918,7 @@
             }
 
             const actualInput = document.getElementById('hoActualCash');
-            actualInput.value = sysCash;
+            actualInput.value = Math.max(0, sysCash);
             actualInput.dataset.systemCash = String(sysCash);
             document.getElementById('hoNote').value = '';
             window.updateHandoverCashDiff();
@@ -2678,6 +2929,12 @@
             const actualInput = document.getElementById('hoActualCash');
             const badge = document.getElementById('hoCashDiffBadge');
             if (!actualInput || !badge) return;
+            const rawVal = parseFloat(actualInput.value);
+            if (!Number.isNaN(rawVal) && rawVal < 0) {
+                badge.className = 'badge bg-danger fs-6 py-2 px-3';
+                badge.innerText = '⚠️ ห้ามกรอกยอดติดลบ';
+                return;
+            }
             const sysCash = parseFloat(actualInput.dataset.systemCash || '0') || 0;
             const actual = parseMoney(actualInput.value);
             const diff = Math.round((actual - sysCash) * 100) / 100;
@@ -2714,54 +2971,61 @@
             const btn = document.getElementById('btnConfirmHandover');
             btn.disabled = true;
 
-            const handoverRecord = {
-                id: generateId(),
-                dateStr,
-                shift,
-                staffUid: currentAuthUser?.id || '',
-                staffName: currentUserDisplayName || currentUserEmail || '-',
-                systemCash,
-                actualCash,
-                cashDiff,
-                systemQr,
-                note,
-                closedAt: new Date().toISOString()
-            };
-            handoversData.push(handoverRecord);
+            try {
+                const handoverRecord = {
+                    id: generateId(),
+                    dateStr,
+                    shift,
+                    staffUid: currentAuthUser?.id || '',
+                    staffName: currentUserDisplayName || currentUserEmail || '-',
+                    systemCash,
+                    actualCash,
+                    cashDiff,
+                    systemQr,
+                    note,
+                    closedAt: new Date().toISOString()
+                };
+                handoversData.push(handoverRecord);
+                unsyncedHandoverIds.add(handoverRecord.id);
 
-            const ok = await save();
-            btn.disabled = false;
-            if (!ok) {
-                handoversData.pop();
-                return alert("❌ ไม่สามารถส่งใบส่งเวรขึ้น Cloud ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง");
-            }
-
-            // Notify LINE Bot Edge Function (non-blocking with 5s timeout)
-            if (supabase && currentAccessToken) {
-                try {
-                    const controller = new AbortController();
-                    const timer = setTimeout(() => controller.abort(), 5000);
-                    await fetch(`${SUPABASE_URL}/functions/v1/${EDGE_FUNCTION_NAME}`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${currentAccessToken}`,
-                            'apikey': SUPABASE_PUBLISHABLE_KEY
-                        },
-                        body: JSON.stringify({ action: 'notify_handover', handover: handoverRecord }),
-                        signal: controller.signal
-                    });
-                    clearTimeout(timer);
-                } catch (notifyErr) {
-                    console.warn("LINE notify skipped/timed out:", notifyErr?.message || notifyErr);
+                const ok = await save();
+                if (!ok) {
+                    handoversData.pop();
+                    unsyncedHandoverIds.delete(handoverRecord.id);
+                    return alert("❌ ไม่สามารถส่งใบส่งเวรขึ้น Cloud ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง");
                 }
-            }
 
-            getShiftHandoverModal().hide();
-            stopRealtimeSync();
-            clearSessionData();
-            if (supabase) await supabase.auth.signOut();
-            alert("✅ บันทึกใบส่งเวรและออกจากระบบเรียบร้อยแล้ว พร้อมให้กะถัดไปเข้าสู่ระบบ");
+                // Notify LINE Bot Edge Function (non-blocking with 5s timeout + fresh token)
+                if (supabase) {
+                    try {
+                        const freshToken = await getFreshAccessToken();
+                        const controller = new AbortController();
+                        const timer = setTimeout(() => controller.abort(), 5000);
+                        await fetch(`${SUPABASE_URL}/functions/v1/${EDGE_FUNCTION_NAME}`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${freshToken}`,
+                                'apikey': SUPABASE_PUBLISHABLE_KEY
+                            },
+                            body: JSON.stringify({ action: 'notify_handover', handoverId: handoverRecord.id }),
+                            signal: controller.signal
+                        });
+                        clearTimeout(timer);
+                    } catch (notifyErr) {
+                        console.warn("LINE notify skipped/timed out:", notifyErr?.message || notifyErr);
+                    }
+                }
+
+                getShiftHandoverModal().hide();
+                stopRealtimeSync();
+                clearSessionData();
+                if (supabase) await supabase.auth.signOut();
+                clearLoginInputs();
+                alert("✅ บันทึกใบส่งเวรและออกจากระบบเรียบร้อยแล้ว พร้อมให้กะถัดไปเข้าสู่ระบบ");
+            } finally {
+                btn.disabled = false;
+            }
         };
 
         window.handleLogout = async function() {
@@ -2770,18 +3034,28 @@
                 stopRealtimeSync();
                 clearSessionData();
                 if (supabase) await supabase.auth.signOut();
+                clearLoginInputs();
             } catch (err) {
                 alert("❌ ออกจากระบบไม่สำเร็จ: " + err.message);
             }
         };
 
+        async function getFreshAccessToken() {
+            if (!supabase) throw new Error('ยังไม่ได้เชื่อมต่อ Supabase');
+            const { data } = await supabase.auth.getSession();
+            const token = data?.session?.access_token || currentAccessToken;
+            if (!token) throw new Error('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
+            currentAccessToken = token;
+            return token;
+        }
+
         async function callLineBotEdgeFunction(payload) {
-            if (!supabase || !currentAccessToken) throw new Error('ยังไม่ได้เข้าสู่ระบบ');
+            const freshToken = await getFreshAccessToken();
             const res = await fetch(`${SUPABASE_URL}/functions/v1/${EDGE_FUNCTION_NAME}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${currentAccessToken}`,
+                    'Authorization': `Bearer ${freshToken}`,
                     'apikey': SUPABASE_PUBLISHABLE_KEY
                 },
                 body: JSON.stringify(payload)
@@ -2792,6 +3066,65 @@
             }
             return data;
         }
+
+        window.openChangePasswordModal = function(uid = '', targetLabel = '') {
+            const isStaffReset = Boolean(uid);
+            document.getElementById('cpTargetUid').value = uid || '';
+            document.getElementById('cpNewPassword').value = '';
+            document.getElementById('cpConfirmPassword').value = '';
+            document.getElementById('cpNewPassword').type = 'password';
+            document.getElementById('cpConfirmPassword').type = 'password';
+            const alertBox = document.getElementById('cpAlert');
+            if (alertBox) { alertBox.classList.add('d-none'); alertBox.innerText = ''; }
+            const banner = document.getElementById('cpTargetBanner');
+            const titleEl = document.getElementById('cpModalTitle');
+            const subEl = document.getElementById('cpModalSubtitle');
+            if (isStaffReset) {
+                if (titleEl) titleEl.innerHTML = '<i class="bi bi-key-fill text-warning me-2"></i> รีเซ็ตรหัสผ่านพนักงาน';
+                if (subEl) subEl.innerText = 'เจ้าของระบบตั้งรหัสผ่านใหม่ให้พนักงานได้ทันที';
+                if (banner) {
+                    banner.innerHTML = `กำลังตั้งรหัสผ่านใหม่ให้: <strong>${escapeHtml(targetLabel || uid)}</strong>`;
+                    banner.classList.remove('d-none');
+                }
+            } else {
+                if (titleEl) titleEl.innerHTML = '<i class="bi bi-key-fill text-warning me-2"></i> เปลี่ยนรหัสผ่านของฉัน';
+                if (subEl) subEl.innerText = 'ตั้งรหัสผ่านใหม่อย่างน้อย 6 ตัวอักษร';
+                if (banner) banner.classList.add('d-none');
+            }
+            getModalById('changePasswordModal').show();
+        };
+
+        window.submitPasswordChange = async function() {
+            const uid = (document.getElementById('cpTargetUid')?.value || '').trim();
+            const newPassword = document.getElementById('cpNewPassword')?.value || '';
+            const confirmPassword = document.getElementById('cpConfirmPassword')?.value || '';
+            const alertBox = document.getElementById('cpAlert');
+            const showErr = (msg) => {
+                if (alertBox) { alertBox.innerText = msg; alertBox.classList.remove('d-none'); }
+                else alert(msg);
+            };
+            if (newPassword.length < 6) return showErr('รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร');
+            if (newPassword !== confirmPassword) return showErr('รหัสผ่านใหม่และการยืนยันไม่ตรงกัน');
+
+            const btn = document.getElementById('btnSubmitPasswordChange');
+            if (btn) btn.disabled = true;
+            try {
+                if (uid) {
+                    await callLineBotEdgeFunction({ action: 'reset_staff_password', uid, newPassword });
+                    getModalById('changePasswordModal').hide();
+                    alert('✅ รีเซ็ตรหัสผ่านพนักงานเรียบร้อยแล้ว');
+                } else {
+                    const { error } = await supabase.auth.updateUser({ password: newPassword });
+                    if (error) throw error;
+                    getModalById('changePasswordModal').hide();
+                    alert('✅ เปลี่ยนรหัสผ่านของคุณเรียบร้อยแล้ว');
+                }
+            } catch (err) {
+                showErr('ไม่สามารถเปลี่ยนรหัสผ่านได้: ' + (err.message || err));
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        };
 
         // --- Owner Staff Manager (`staff_profiles`) ---
         window.openStaffManagerModal = async function() {
@@ -2833,6 +3166,9 @@
                                 const isBoot = OWNER_EMAILS.includes((u.email || '').toLowerCase());
                                 const activeBadge = u.active ? '<span class="badge bg-success">เปิดใช้งาน</span>' : '<span class="badge bg-secondary">ปิดสิทธิ์แล้ว</span>';
                                 const roleBadge = u.role === 'owner' ? '<span class="badge bg-warning text-dark">เจ้าของ</span>' : '<span class="badge bg-info text-dark">พนักงาน</span>';
+                                const btnResetPw = isBoot
+                                    ? ''
+                                    : `<button type="button" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2 staff-reset-pw-btn" data-uid="${escapeHtml(u.uid)}" data-label="${escapeHtml(u.displayName || u.email || '')}"><i class="bi bi-key"></i> รีเซ็ตรหัส</button>`;
                                 const btnToggle = isBoot
                                     ? '<span class="text-muted small">บัญชีหลัก</span>'
                                     : `<button type="button" class="btn btn-sm ${u.active ? 'btn-outline-danger' : 'btn-outline-success'} rounded-pill py-0 px-2 staff-toggle-btn" data-uid="${escapeHtml(u.uid)}" data-next-active="${u.active ? '0' : '1'}">${u.active ? 'ปิดสิทธิ์ (ลาออก)' : 'เปิดสิทธิ์ใช้งาน'}</button>`;
@@ -2842,7 +3178,7 @@
                                         <td>${escapeHtml(u.email || '-')}<br><span class="text-muted" style="font-size:0.7rem;">UID: ${escapeHtml(u.uid)}</span></td>
                                         <td>${roleBadge}</td>
                                         <td>${activeBadge}</td>
-                                        <td>${btnToggle}</td>
+                                        <td><div class="d-flex flex-wrap gap-1">${btnResetPw}${btnToggle}</div></td>
                                     </tr>
                                 `;
                             }).join('')}
@@ -2951,14 +3287,17 @@
         };
 
         function getHistoricalStaysForRoom(roomNum, targetDate) {
+            const todayStr = getTodayStr();
+            const tomorrowStr = addDaysStr(todayStr, 1);
             const archived = historyData.filter(h =>
                 h.room === roomNum &&
                 h.cin <= targetDate &&
                 ((h.actualCheckoutDate || h.cout) > targetDate || h.cin === targetDate)
             );
-            const current = (roomsData[roomNum] || []).filter(b =>
-                isCheckedInBooking(b, targetDate) && b.cin <= targetDate && b.cout > targetDate
-            );
+            const current = (roomsData[roomNum] || []).filter(b => {
+                const effectiveCout = (isCheckedInBooking(b, todayStr) && b.cout <= todayStr) ? tomorrowStr : b.cout;
+                return isCheckedInBooking(b, targetDate) && b.cin <= targetDate && effectiveCout > targetDate;
+            });
             return [...archived, ...current];
         }
 
@@ -3006,8 +3345,19 @@
             filterRooms();
         };
 
+        window.clearSearchFilter = function() {
+            const inp = document.getElementById('searchInput');
+            if (inp) {
+                inp.value = '';
+                inp.focus();
+            }
+            filterRooms();
+        };
+
         window.filterRooms = function() {
             const keyword = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+            const clearBtn = document.getElementById('btnClearSearch');
+            if (clearBtn) clearBtn.classList.toggle('d-none', keyword === '');
             const cards = document.querySelectorAll('.room-card-wrapper');
             const today = getTodayStr();
 
@@ -3040,6 +3390,20 @@
                 }
 
                 card.style.display = (isMatchSearch && isMatchFilter) ? "block" : "none";
+            });
+
+            ['building1-container', 'building2-container'].forEach(cid => {
+                const container = document.getElementById(cid);
+                if (!container) return;
+                const existingEmpty = container.querySelector('.filter-empty-msg');
+                if (existingEmpty) existingEmpty.remove();
+                const visibleCount = Array.from(container.querySelectorAll('.room-card-wrapper')).filter(c => c.style.display !== 'none').length;
+                if (visibleCount === 0) {
+                    const emptyDiv = document.createElement('div');
+                    emptyDiv.className = 'col-12 text-center text-muted py-4 small filter-empty-msg';
+                    emptyDiv.innerHTML = '<i class="bi bi-search fs-5 d-block mb-1 opacity-50"></i>ไม่พบห้องที่ตรงกับตัวกรองหรือคำค้นหาในอาคารนี้';
+                    container.appendChild(emptyDiv);
+                }
             });
         };
 
@@ -3385,6 +3749,10 @@
                 if (agodaBanner) agodaBanner.classList.remove('d-none');
                 if (payMethodEl) { payMethodEl.value = 'agoda'; payMethodEl.disabled = true; }
                 if (payModeEl) { payModeEl.value = 'all'; payModeEl.disabled = true; }
+                if (editingBookingId && currentUserRole === 'owner') {
+                    const adjMeth = document.getElementById('editAdjustIncomeMethod');
+                    if (adjMeth) adjMeth.value = 'agoda';
+                }
             } else {
                 if (agodaBanner) agodaBanner.classList.add('d-none');
                 if (payMethodEl) {
@@ -3392,6 +3760,10 @@
                     payMethodEl.disabled = false;
                 }
                 if (payModeEl) payModeEl.disabled = false;
+                if (editingBookingId && currentUserRole === 'owner') {
+                    const adjMeth = document.getElementById('editAdjustIncomeMethod');
+                    if (adjMeth && adjMeth.value === 'agoda') adjMeth.value = 'cash';
+                }
             }
             calcFormPrice();
         };
@@ -3533,6 +3905,10 @@
                 }
             }
 
+            if (editingBookingId && currentUserRole === 'owner' && src === 'agoda') {
+                const editPaidEl = document.getElementById('editPaidAmount');
+                if (editPaidEl) editPaidEl.value = total;
+            }
             document.getElementById('formTotalDisplay').innerText = `฿${total.toLocaleString()}`;
             updateRemainDisplayOnly();
         };
@@ -3605,7 +3981,12 @@
             const todayStr = getTodayStr();
             const active = getActiveGuest(roomNum, todayStr);
             const tabInfoBtn = new bootstrap.Tab(document.getElementById('tab-info-btn'));
-            const tabPayBtn = new bootstrap.Tab(document.getElementById('tab-pay-btn'));
+            const tabPayEl = document.getElementById('tab-pay-btn');
+            const tabPayBtn = new bootstrap.Tab(tabPayEl);
+            if (tabPayEl) {
+                tabPayEl.disabled = !active;
+                tabPayEl.classList.toggle('disabled', !active);
+            }
 
             // Auto-Lock Check-in when room is occupied (#13)
             const typeCheckinEl = document.getElementById('typeCheckin');
@@ -3758,6 +4139,62 @@
         };
 
         // --- Reservation Check-in Payment Modal (#12) ---
+        function getBookingExpectedTotal(b) {
+            if (!b) return 0;
+            if (b.stayType === 'monthly') {
+                const rent = Number(b.monthlyRent) || Number(b.total) || 0;
+                const furn = b.hasFurniture ? (Number(b.furnitureRent) || 0) : 0;
+                return rent + furn;
+            }
+            return Number(b.total) || 0;
+        }
+
+        function getResChkPreview(b) {
+            const today = getTodayStr();
+            const shiftChk = document.getElementById('resChkShiftCinToday');
+            const shouldShift = Boolean(b && b.cin > today && shiftChk && shiftChk.checked);
+            const cin = shouldShift ? today : b.cin;
+            const cout = shouldShift && b.cout <= today ? addDaysStr(today, 1) : b.cout;
+            let total = getBookingExpectedTotal(b);
+            if (shouldShift && b.stayType !== 'monthly') {
+                const nights = Math.round((parseLocalDate(cout) - parseLocalDate(cin)) / 86400000) || 1;
+                total = Math.round(((b.price || 0) + ((b.extraBed || 0) * 150) + ((b.pets || 0) * 100)) * nights * 100) / 100;
+            }
+            const paid = b.paidAmount || 0;
+            const remain = Math.max(0, Math.round((total - paid) * 100) / 100);
+            return { cin, cout, total, paid, remain, shouldShift };
+        }
+
+        window.refreshResChkSummary = function() {
+            const bookingId = document.getElementById('resChkBookingId').value;
+            const b = (roomsData[currentRoom] || []).find(x => x.id === bookingId);
+            if (!b) return;
+            const prev = getResChkPreview(b);
+            document.getElementById('resChkDates').innerText = `${formatThaiDate(prev.cin)} ➡️ ${formatThaiDate(prev.cout)}`;
+            document.getElementById('resChkTotal').innerText = `฿${prev.total.toLocaleString()}`;
+            document.getElementById('resChkPaid').innerText = `฿${prev.paid.toLocaleString()}`;
+            document.getElementById('resChkRemain').innerText = `฿${prev.remain.toLocaleString()}`;
+
+            const payModeEl = document.getElementById('resChkPayMode');
+            const amtEl = document.getElementById('resChkReceiveAmount');
+            const methodEl = document.getElementById('resChkPayMethod');
+
+            if (b.bookingSource === 'agoda' || prev.remain === 0) {
+                payModeEl.value = 'all';
+                payModeEl.disabled = true;
+                amtEl.value = 0;
+                amtEl.disabled = true;
+                methodEl.value = b.bookingSource === 'agoda' ? 'agoda' : 'cash';
+                methodEl.disabled = true;
+            } else {
+                payModeEl.disabled = false;
+                amtEl.disabled = false;
+                methodEl.disabled = false;
+                if (methodEl.value === 'agoda') methodEl.value = 'cash';
+                updateResChkSuggestedAmount();
+            }
+        };
+
         window.openReservationCheckinModal = function(bookingId) {
             const meta = roomMeta[currentRoom] || { cleaning: 'clean', maintenance: false };
             if (meta.maintenance) return alert("❌ ห้องนี้อยู่ระหว่างซ่อมแซม ไม่สามารถเช็คอินได้");
@@ -3770,18 +4207,9 @@
             const today = getTodayStr();
             document.getElementById('resChkBookingId').value = b.id;
             document.getElementById('resChkGuestName').innerText = `${b.name} (ห้อง ${currentRoom})`;
-            document.getElementById('resChkDates').innerText = `${formatThaiDate(b.cin)} ➡️ ${formatThaiDate(b.cout)}`;
             document.getElementById('resChkSourceBadge').innerHTML = b.bookingSource === 'agoda'
                 ? '<span class="badge" style="background:var(--agoda);">Agoda จ่ายแล้ว</span>'
                 : (b.stayType === 'monthly' ? '<span class="badge" style="background:var(--monthly);">รายเดือน</span>' : '');
-
-            const total = b.stayType === 'monthly' ? (b.monthlyRent || b.total || 0) : (b.total || 0);
-            const paid = b.paidAmount || 0;
-            const remain = Math.max(0, Math.round((total - paid) * 100) / 100);
-
-            document.getElementById('resChkTotal').innerText = `฿${total.toLocaleString()}`;
-            document.getElementById('resChkPaid').innerText = `฿${paid.toLocaleString()}`;
-            document.getElementById('resChkRemain').innerText = `฿${remain.toLocaleString()}`;
 
             const mDepAlert = document.getElementById('resChkMonthlyDepositAlert');
             if (b.stayType === 'monthly' && (b.monthlyDeposit || 0) > 0) {
@@ -3800,25 +4228,9 @@
                 earlyWrap.classList.add('d-none');
             }
 
-            const payModeEl = document.getElementById('resChkPayMode');
-            const amtEl = document.getElementById('resChkReceiveAmount');
-            const methodEl = document.getElementById('resChkPayMethod');
-
-            if (b.bookingSource === 'agoda' || remain === 0) {
-                payModeEl.value = 'all';
-                payModeEl.disabled = true;
-                amtEl.value = 0;
-                amtEl.disabled = true;
-                methodEl.value = b.bookingSource === 'agoda' ? 'agoda' : 'cash';
-                methodEl.disabled = true;
-            } else {
-                payModeEl.disabled = false;
-                payModeEl.value = 'all';
-                amtEl.disabled = false;
-                amtEl.value = remain;
-                methodEl.disabled = false;
-                methodEl.value = 'cash';
-            }
+            document.getElementById('resChkPayMode').value = 'all';
+            document.getElementById('resChkPayMethod').value = b.bookingSource === 'agoda' ? 'agoda' : 'cash';
+            refreshResChkSummary();
 
             switchModal('roomModal', () => {
                 getResCheckinModal().show();
@@ -3829,57 +4241,63 @@
             const bookingId = document.getElementById('resChkBookingId').value;
             const b = (roomsData[currentRoom] || []).find(x => x.id === bookingId);
             if (!b) return;
-            const total = b.stayType === 'monthly' ? (b.monthlyRent || b.total || 0) : (b.total || 0);
-            const remain = Math.max(0, total - (b.paidAmount || 0));
+            const prev = getResChkPreview(b);
             const mode = document.getElementById('resChkPayMode').value;
             const amtEl = document.getElementById('resChkReceiveAmount');
 
-            if (mode === 'all') amtEl.value = remain;
+            if (mode === 'all') amtEl.value = prev.remain;
             else if (mode === 'none') amtEl.value = 0;
             else if (mode === 'daily') {
-                const nights = Math.round((parseLocalDate(b.cout) - parseLocalDate(b.cin)) / 86400000) || 1;
-                amtEl.value = Math.min(remain, Math.round(total / nights));
+                const nights = Math.round((parseLocalDate(prev.cout) - parseLocalDate(prev.cin)) / 86400000) || 1;
+                amtEl.value = Math.min(prev.remain, Math.round(prev.total / nights));
             }
         };
 
         window.confirmReservationCheckin = async function() {
-            const bookingId = document.getElementById('resChkBookingId').value;
-            const idx = (roomsData[currentRoom] || []).findIndex(x => x.id === bookingId);
-            if (idx === -1) return;
-            const b = roomsData[currentRoom][idx];
-            const today = getTodayStr();
+            return await runWithActionLock('btnConfirmResCheckin', async () => {
+                const bookingId = document.getElementById('resChkBookingId').value;
+                const idx = (roomsData[currentRoom] || []).findIndex(x => x.id === bookingId);
+                if (idx === -1) return;
+                const b = roomsData[currentRoom][idx];
+                const today = getTodayStr();
+                const tomorrow = addDaysStr(today, 1);
+                const prev = getResChkPreview(b);
 
-            if (b.cin > today && document.getElementById('resChkShiftCinToday').checked) {
-                b.cin = today;
-                if (b.cout <= today) b.cout = addDaysStr(today, 1);
-                if (b.stayType !== 'monthly') {
-                    const nights = Math.round((parseLocalDate(b.cout) - parseLocalDate(b.cin)) / 86400000) || 1;
-                    b.total = ((b.price || 0) + ((b.extraBed || 0) * 150) + ((b.pets || 0) * 100)) * nights;
+                if (prev.shouldShift) {
+                    const isConflict = (roomsData[currentRoom] || []).some(other => {
+                        if (other.id === b.id) return false;
+                        const effectiveCout = (isCheckedInBooking(other, today) && other.cout <= today) ? tomorrow : other.cout;
+                        return (prev.cin < effectiveCout && prev.cout > other.cin);
+                    });
+                    if (isConflict) {
+                        return alert("❌ ไม่สามารถเลื่อนวันเช็คอินมาวันนี้ได้ เนื่องจากมีคิวจองหรือผู้เข้าพักทับซ้อนในห้องนี้");
+                    }
+                    b.cin = prev.cin;
+                    b.cout = prev.cout;
+                    if (b.stayType !== 'monthly') b.total = prev.total;
                 }
-            }
 
-            const total = b.stayType === 'monthly' ? (b.monthlyRent || b.total || 0) : (b.total || 0);
-            const remain = Math.max(0, Math.round((total - (b.paidAmount || 0)) * 100) / 100);
-            const receiveAmt = parseMoney(document.getElementById('resChkReceiveAmount').value);
-            if (receiveAmt > remain) {
-                return alert(`❌ ยอดรับเงินวันนี้ (฿${receiveAmt.toLocaleString()}) มากกว่ายอดคงเหลือ (฿${remain.toLocaleString()})`);
-            }
+                const receiveAmt = parseMoney(document.getElementById('resChkReceiveAmount').value);
+                if (receiveAmt > prev.remain) {
+                    return alert(`❌ ยอดรับเงินวันนี้ (฿${receiveAmt.toLocaleString()}) มากกว่ายอดคงเหลือ (฿${prev.remain.toLocaleString()})`);
+                }
 
-            const payMode = document.getElementById('resChkPayMode').value;
-            const payMethod = document.getElementById('resChkPayMethod').value;
+                const payMode = document.getElementById('resChkPayMode').value;
+                const payMethod = document.getElementById('resChkPayMethod').value;
 
-            b.status = 'checked_in';
-            b.paymentMode = b.bookingSource === 'agoda' ? 'all' : payMode;
-            b.paidAmount = Math.round(((b.paidAmount || 0) + receiveAmt) * 100) / 100;
-            b.checkedInAt = new Date().toISOString();
+                b.status = 'checked_in';
+                b.paymentMode = b.bookingSource === 'agoda' ? 'all' : payMode;
+                b.paidAmount = Math.round(((b.paidAmount || 0) + receiveAmt) * 100) / 100;
+                b.checkedInAt = new Date().toISOString();
 
-            recordDailyEvent('checkin', receiveAmt, payMethod, { room: currentRoom, guestName: b.name, note: 'เช็คอินจากคิวจอง' });
-            refreshAll();
-            getResCheckinModal().hide();
-            const ok = await save();
-            alert(ok
-                ? `✅ เช็คอินคุณ${b.name} เข้าห้อง ${currentRoom} เรียบร้อยแล้ว`
-                : `⚠️ เช็คอินบนหน้าจอแล้ว แต่ซิงค์ Cloud ไม่สำเร็จ กรุณากด "ลองส่งใหม่"`);
+                recordDailyEvent('checkin', receiveAmt, payMethod, { room: currentRoom, guestName: b.name, note: 'เช็คอินจากคิวจอง' });
+                refreshAll();
+                getResCheckinModal().hide();
+                const ok = await save();
+                alert(ok
+                    ? `✅ เช็คอินคุณ${b.name} เข้าห้อง ${currentRoom} เรียบร้อยแล้ว`
+                    : `⚠️ เช็คอินบนหน้าจอแล้ว แต่ซิงค์ Cloud ไม่สำเร็จ กรุณากด "ลองส่งใหม่"`);
+            });
         };
 
         // --- Edit Booking (#14: Payment Mode + Owner Adjustment) ---
@@ -3925,8 +4343,10 @@
             toggleStayType();
             handleBookingSourceChange();
 
-            // Lock bookingSource for staff in edit mode so paidAmount/income stays consistent
+            // Lock bookingSource for staff in edit mode and lock stayDaily/stayMonthly for all
             document.getElementById('bookingSource').disabled = (currentUserRole !== 'owner');
+            document.getElementById('stayDaily').disabled = true;
+            document.getElementById('stayMonthly').disabled = true;
 
             setPickerBounds('cin', null, null);
             setPickerValue('cin', booking.cin);
@@ -3976,6 +4396,8 @@
             document.getElementById('guestIdCard').value = "";
             document.getElementById('bookingSource').value = "direct";
             document.getElementById('bookingSource').disabled = false;
+            document.getElementById('stayDaily').disabled = false;
+            document.getElementById('stayMonthly').disabled = false;
             document.getElementById('bookingRefId').value = "";
             document.getElementById('roomPrice').value = 0;
             document.getElementById('monthlyRent').value = 0;
@@ -4002,6 +4424,7 @@
 
         // --- Save Booking Data ---
         window.saveBookingData = async function() {
+            return await runWithActionLock('btnSaveBooking', async () => {
             const meta = roomMeta[currentRoom] || { cleaning: 'clean', maintenance: false };
             const mode = document.querySelector('input[name="actionType"]:checked')?.value || 'checkin';
             const stayType = document.querySelector('input[name="stayType"]:checked')?.value || 'daily';
@@ -4153,34 +4576,38 @@
                     openRoom(currentRoom);
                 }
             }
+            });
         };
 
         window.receiveAdditionalPayment = async function() {
-            const amount = parseMoney(document.getElementById('additionalPayAmount').value);
-            const payMethod = document.getElementById('additionalPayMethod').value;
-            if (!amount || amount <= 0) return alert("กรุณาระบุจำนวนเงินที่รับชำระมากกว่า 0 บาท");
+            return await runWithActionLock('btnReceiveAdditionalPay', async () => {
+                const amount = parseMoney(document.getElementById('additionalPayAmount').value);
+                const payMethod = document.getElementById('additionalPayMethod').value;
+                if (!amount || amount <= 0) return alert("กรุณาระบุจำนวนเงินที่รับชำระมากกว่า 0 บาท");
 
-            const activeId = document.getElementById('activeGuestBox').dataset.activeId;
-            const index = (roomsData[currentRoom] || []).findIndex(b => b.id === activeId);
-            if (index !== -1) {
-                const b = roomsData[currentRoom][index];
-                const remain = Math.max(0, Math.round(((b.total || 0) - (b.paidAmount || 0)) * 100) / 100);
-                if (amount > remain) {
-                    return alert(`❌ ยอดรับชำระ (฿${amount.toLocaleString()}) เกินยอดค้างชำระจริง (฿${remain.toLocaleString()})`);
+                const activeId = document.getElementById('activeGuestBox').dataset.activeId;
+                const index = (roomsData[currentRoom] || []).findIndex(b => b.id === activeId);
+                if (index !== -1) {
+                    const b = roomsData[currentRoom][index];
+                    const remain = Math.max(0, Math.round(((b.total || 0) - (b.paidAmount || 0)) * 100) / 100);
+                    if (amount > remain) {
+                        return alert(`❌ ยอดรับชำระ (฿${amount.toLocaleString()}) เกินยอดค้างชำระจริง (฿${remain.toLocaleString()})`);
+                    }
+                    b.paidAmount = Math.round(((b.paidAmount || 0) + amount) * 100) / 100;
+                    recordDailyEvent('payment_only', amount, payMethod, { room: currentRoom, guestName: b.name });
+                    refreshAll();
+                    openRoom(currentRoom);
+                    const ok = await save();
+                    alert(ok
+                        ? `✅ บันทึกรับชำระเงิน ฿${amount.toLocaleString()} เรียบร้อยแล้ว`
+                        : `⚠️ บันทึกรับเงินบนหน้าจอแล้ว แต่ซิงค์ Cloud ไม่สำเร็จ กรุณากด 'ลองส่งใหม่'`);
                 }
-                b.paidAmount = Math.round(((b.paidAmount || 0) + amount) * 100) / 100;
-                recordDailyEvent('payment_only', amount, payMethod, { room: currentRoom, guestName: b.name });
-                refreshAll();
-                openRoom(currentRoom);
-                const ok = await save();
-                alert(ok
-                    ? `✅ บันทึกรับชำระเงิน ฿${amount.toLocaleString()} เรียบร้อยแล้ว`
-                    : `⚠️ บันทึกรับเงินบนหน้าจอแล้ว แต่ซิงค์ Cloud ไม่สำเร็จ กรุณากด 'ลองส่งใหม่'`);
-            }
+            });
         };
 
         // --- Daily Check-out (Archives to historyData #11) ---
         window.checkout = async function() {
+            return await runWithActionLock('btnCheckout', async () => {
             const activeId = document.getElementById('activeGuestBox').dataset.activeId;
             const b = (roomsData[currentRoom] || []).find(item => item.id === activeId);
             if (!b) return;
@@ -4218,6 +4645,7 @@
             alert(ok
                 ? `✅ Check-out ห้อง ${currentRoom} เรียบร้อยแล้ว (สถานะเปลี่ยนเป็น "รอทำความสะอาด")`
                 : `⚠️ Check-out บนหน้าจอแล้ว แต่ซิงค์ Cloud ไม่สำเร็จ กรุณากด 'ลองส่งใหม่'`);
+            });
         };
 
         // --- Monthly Settlement & Check-out (#7) ---
@@ -4252,6 +4680,7 @@
         };
 
         window.checkoutMonthly = async function() {
+            return await runWithActionLock('btnCheckoutMonthly', async () => {
             const activeId = document.getElementById('activeGuestBox').dataset.activeId;
             const b = (roomsData[currentRoom] || []).find(item => item.id === activeId);
             if (!b) return;
@@ -4304,6 +4733,7 @@
             getRoomModal().hide();
             await save();
             alert(`✅ Check-out ห้องรายเดือน ${currentRoom} เรียบร้อยแล้ว\n` + (diff >= 0 ? `คืนเงินมัดจำลูกค้า: ฿${refundToGuest.toLocaleString()}` : `รับเงินเพิ่มจากลูกค้า: ฿${extraFromGuest.toLocaleString()}`));
+            });
         };
 
         // --- Monthly Billing Modal (#8) ---
@@ -4762,6 +5192,8 @@
         };
 
         window.saveMonthlyBill = async function(room, bookingId, safeId) {
+            const saveBtn = document.querySelector(`#monthlyRoomsListContainer .mb-action-btn[data-action="save-bill"][data-safe-id="${safeId}"]`);
+            return await runWithActionLock(saveBtn, async () => {
             const b = (roomsData[room] || []).find(x => x.id === bookingId);
             if (!b) return;
 
@@ -4796,16 +5228,14 @@
                 recordedAt: new Date().toISOString()
             };
             b.monthlyBills.push(savedBill);
+            unsyncedMonthlyBillIds.add(savedBill.id);
             b.monthlyRent = draft.rent;
             b.hasFurniture = draft.hasFurniture;
             b.furnitureRent = draft.furnitureRent;
             b.paidAmount = Math.round(((b.paidAmount || 0) + draft.total) * 100) / 100;
 
-            const thresholdCout = addDaysStr(getTodayStr(), 15);
-            let guard = 0;
-            while (b.cout <= thresholdCout && guard < 24) {
+            if (draft.rent > 0) {
                 b.cout = addMonthsStr(b.cout, 1);
-                guard++;
             }
 
             recordDailyEvent('monthly_bill', draft.total, draft.method, { room, guestName: b.name, note: draft.note });
@@ -4819,6 +5249,7 @@
             if (confirm(`✅ บันทึกบิลรายเดือนห้อง ${room} ยอดรวม ฿${draft.total.toLocaleString()} เรียบร้อยแล้ว\n\nต้องการเปิดหน้าพิมพ์ "ใบเสร็จรับเงิน" ตอนนี้เลยหรือไม่?`)) {
                 openMonthlyReceiptModal({ ...draft, ...savedBill }, 'receipt');
             }
+            });
         };
 
         window.cancelBooking = function(bookingId) {
@@ -4844,25 +5275,27 @@
         };
 
         window.confirmCancelBooking = async function() {
-            const bookingId = document.getElementById('cancelBookingId').value;
-            const b = (roomsData[currentRoom] || []).find(x => x.id === bookingId);
-            if (!b) return;
+            return await runWithActionLock('btnConfirmCancelBooking', async () => {
+                const bookingId = document.getElementById('cancelBookingId').value;
+                const b = (roomsData[currentRoom] || []).find(x => x.id === bookingId);
+                if (!b) return;
 
-            if ((b.paidAmount || 0) > 0 && b.bookingSource !== 'agoda') {
-                const action = document.querySelector('input[name="cancelRefundAction"]:checked')?.value || 'cash';
-                if (action === 'cash' || action === 'qr') {
-                    recordDailyEvent('cancel_refund', b.paidAmount, action, { room: currentRoom, guestName: b.name, note: 'คืนเงินยกเลิกจอง' });
+                if ((b.paidAmount || 0) > 0 && b.bookingSource !== 'agoda') {
+                    const action = document.querySelector('input[name="cancelRefundAction"]:checked')?.value || 'cash';
+                    if (action === 'cash' || action === 'qr') {
+                        recordDailyEvent('cancel_refund', b.paidAmount, action, { room: currentRoom, guestName: b.name, note: 'คืนเงินยกเลิกจอง' });
+                    }
                 }
-            }
 
-            pendingDeletedBookingIds.add(bookingId);
-            roomsData[currentRoom] = roomsData[currentRoom].filter(x => x.id !== bookingId);
-            refreshAll();
-            getCancelBookingModal().hide();
-            const ok = await save();
-            if (!ok) {
-                alert("⚠️ ลบคิวจองบนหน้าจอแล้ว แต่ซิงค์ Cloud ไม่สำเร็จ กรุณากด 'ลองส่งใหม่'");
-            }
+                pendingDeletedBookingIds.add(bookingId);
+                roomsData[currentRoom] = roomsData[currentRoom].filter(x => x.id !== bookingId);
+                refreshAll();
+                getCancelBookingModal().hide();
+                const ok = await save();
+                if (!ok) {
+                    alert("⚠️ ลบคิวจองบนหน้าจอแล้ว แต่ซิงค์ Cloud ไม่สำเร็จ กรุณากด 'ลองส่งใหม่'");
+                }
+            });
         };
 
         // --- Delegated Click Listeners (Avoids dynamic ID interpolation in HTML strings) ---
@@ -4933,6 +5366,13 @@
         });
 
         document.getElementById('staffAccountsList')?.addEventListener('click', async (e) => {
+            const resetBtn = e.target.closest('.staff-reset-pw-btn');
+            if (resetBtn && currentUserRole === 'owner') {
+                const uid = resetBtn.dataset.uid;
+                const label = resetBtn.dataset.label || '';
+                if (uid) openChangePasswordModal(uid, label);
+                return;
+            }
             const btn = e.target.closest('.staff-toggle-btn');
             if (!btn || currentUserRole !== 'owner') return;
             const uid = btn.dataset.uid;
@@ -5243,7 +5683,7 @@
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
             link.setAttribute("href", url);
-            link.setAttribute("download", `Hotel_Report_v6_3_${getTodayStr()}.csv`);
+            link.setAttribute("download", `Hotel_Report_v7_2_${getTodayStr()}.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -5253,7 +5693,7 @@
         window.exportData = function() {
             if (currentUserRole !== 'owner') return alert("เฉพาะเจ้าของเท่านั้นที่สามารถสำรองข้อมูลได้");
             const jsonStr = JSON.stringify({
-                version: 'v7.0',
+                version: 'v7.2',
                 rooms: roomsData,
                 income: incomeData,
                 roomMeta: roomMeta,
@@ -5266,7 +5706,7 @@
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = 'HotelBackup_v6_3_' + getTodayStr() + '.json';
+            link.download = 'HotelBackup_v7_2_' + getTodayStr() + '.json';
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);

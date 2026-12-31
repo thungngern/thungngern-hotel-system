@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hotel-pro-v7-0-supabase';
+const CACHE_NAME = 'hotel-pro-v7-2-supabase';
 const APP_SHELL_URLS = [
   './',
   './index.html',
