@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>คู่มือการใช้งานและสรุปฟังก์ชันทั้งหมด — เฮือนพักถุงเงิน (Hotel System PRO v7.0)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0f3d6e;
+      --teal: #0d9488;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --violet: #7c3aed;
+    }
+    body {
+      font-family: 'Prompt', 'Leelawadee UI', sans-serif;
+      background-color: #f4f6f9;
+      color: #1e293b;
+      line-height: 1.65;
+    }
+    .hero-banner {
+      background: linear-gradient(135deg, #0f3d6e 0%, #0d9488 100%);
+      color: #ffffff;
+      border-radius: 0 0 24px 24px;
+      padding: 2rem 1rem 2.2rem;
+      box-shadow: 0 8px 24px rgba(15, 61, 110, 0.18);
+    }
+    .toc-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .toc-scroll {
+      display: flex;
+      gap: 0.45rem;
+      overflow-x: auto;
+      padding: 0.65rem 0;
+      scrollbar-width: none;
+    }
+    .toc-scroll::-webkit-scrollbar { display: none; }
+    .toc-pill {
+      white-space: nowrap;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #0f3d6e;
+      text-decoration: none;
+      border: 1px solid #cbd5e1;
+    }
+    .toc-pill:hover {
+      background: #0f3d6e;
+      color: #ffffff;
+    }
+    .section-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 1.35rem 1.4rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      scroll-margin-top: 72px;
+    }
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0f3d6e;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 0.55rem;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .role-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+    }
+    .role-both { background: #ccfbf1; color: #0f766e; }
+    .role-staff { background: #e0f2fe; color: #0369a1; }
+    .role-owner { background: #fef3c7; color: #92400e; }
+    .swatch-box {
+      border-radius: 12px;
+      padding: 0.75rem 0.9rem;
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .callout {
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      font-size: 0.9rem;
+    }
+    .callout-info { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+    .callout-warn { background: #fffbeb; border-left: 4px solid #d97706; color: #92400e; }
+    .callout-danger { background: #fff1f2; border-left: 4px solid #e11d48; color: #9f1239; }
+    @media print {
+      body { background: #ffffff !important; font-size: 11pt; }
+      .no-print, .toc-bar { display: none !important; }
+      .hero-banner { background: #0f3d6e !important; color: #ffffff !important; border-radius: 0; padding: 1rem; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .section-card { box-shadow: none; break-inside: avoid; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero-banner">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <span class="badge bg-warning text-dark mb-2">Hotel System PRO v7.0 • เฮือนพักถุงเงิน</span>
+          <h1 class="h3 fw-bold mb-1">คู่มือการใช้งานและสรุปฟังก์ชันทั้งหมด</h1>
+          <p class="mb-0 small opacity-90">สำหรับพนักงานหน้าฟรอนต์ แม่บ้าน และเจ้าของโรงแรม (รองรับมือถือ แท็บเล็ต และคอมพิวเตอร์)</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 no-print">
+          <button type="button" class="btn btn-light btn-sm fw-bold rounded-pill px-3" onclick="window.print()">
+            <i class="bi bi-printer-fill me-1"></i> พิมพ์ / บันทึก PDF
+          </button>
+          <a href="https://thungngern.github.io/thungngern-hotel-system/" class="btn btn-warning btn-sm fw-bold rounded-pill px-3 text-dark">
+            <i class="bi bi-box-arrow-up-right me-1"></i> เปิดหน้าเว็บใช้งานจริง
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc-bar no-print">
+    <div class="container">
+      <div class="toc-scroll">
+        <a class="toc-pill" href="#sec-1">1. เข้าสู่ระบบ &amp; สิทธิ์</a>
+        <a class="toc-pill" href="#sec-2">2. ผังห้อง 26 ห้อง &amp; สีการ์ด</a>
+        <a class="toc-pill" href="#sec-3">3. เช็คอิน / จอง / เช็คเอาท์</a>
+        <a class="toc-pill" href="#sec-4">4. ทำความสะอาด &amp; ซ่อมแซม</a>
+        <a class="toc-pill" href="#sec-5">5. รายเดือน &amp; พิมพ์บิล</a>
+        <a class="toc-pill" href="#sec-6">6. ตัดกะ &amp; ส่งเวร</a>
+        <a class="toc-pill" href="#sec-7">7. เมนูเฉพาะเจ้าของ</a>
+        <a class="toc-pill" href="#sec-8">8. LINE Bot หลังบ้าน</a>
+        <a class="toc-pill" href="#sec-9">9. เช็กลิสต์ &amp; FAQ</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <!-- SECTION 1 -->
+    <section id="sec-1" class="section-card">
+      <div class="section-title">
+        <span><i class="bi bi-shield-lock-fill me-2 text-primary"></i>1. ภาพรวมระบบ การเข้าสู่ระบบ และสิทธิ์การใช้งาน</span>
+        <span class="role-badge role-both">พนักงาน + เจ้าของ</span>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <h6 class="fw-bold">วิธีเข้าใช้งานหน้าเว็บ &amp; ติดตั้งเป็นแอป (PWA)</h6>
+          <ul class="small mb-2">
+            <li>เปิดเบราว์เซอร์แล้วเข้าลิงก์: <a href="https://thungngern.github.io/thungngern-hotel-system/" target="_blank" rel="noopener">https://thungngern.github.io/thungngern-hotel-system/</a></li>
+            <li><strong>การล็อกอิน:</strong> พิมพ์ <strong>ชื่อเข้าใช้งาน</strong> ที่ได้รับจากเจ้าของ (พิมพ์แค่ชื่อสั้นๆ ไม่ต้องเติม <code>@thungngern.com</code>) และกรอกรหัสผ่าน</li>
+            <li><strong>ติดตั้งเป็นแอปบนมือถือ/คอม:</strong>
+              <ul>
+                <li><strong>iPhone (Safari):</strong> กดปุ่มแชร์ <i class="bi bi-box-arrow-up"></i> → เลือก <em>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</em></li>
+                <li><strong>Android / คอม (Chrome/Edge):</strong> กดเมนู 3 จุด → เลือก <em>ติดตั้งแอป (Install app)</em></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <div class="col-md-6">
+          <h6 class="fw-bold">เปรียบเทียบสิทธิ์ พนักงาน vs เจ้าของ</h6>
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered small mb-0">
+              <thead class="table-light">
+                <tr><th>ฟังก์ชัน</th><th class="text-center">พนักงาน</th><th class="text-center">เจ้าของ</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>เช็คอิน / จอง / เช็คเอาท์ / ยกเลิกจอง</td><td class="text-center text-success fw-bold">ได้</td><td class="text-center text-success fw-bold">ได้</td></tr>
+                <tr><td>บิลรายเดือน / พิมพ์ใบแจ้งหนี้ &amp; ใบเสร็จ</td><td class="text-center text-success fw-bold">ได้</td><td class="text-center text-success fw-bold">ได้</td></tr>
+                <tr><td>สลับสถานะทำความสะอาด / แจ้งซ่อม</td><td class="text-center text-success fw-bold">ได้</td><td class="text-center text-success fw-bold">ได้</td></tr>
+                <tr><td>กดปุ่ม <strong>ส่งเวร</strong> (เห็นเฉพาะยอดเงินสด+QR กะตัวเอง)</td><td class="text-center text-success fw-bold">ได้</td><td class="text-center text-success fw-bold">ได้</td></tr>
+                <tr><td>ดูยอด Agoda / มัดจำรายเดือนรวม / Export Excel</td><td class="text-center text-danger fw-bold">ซ่อน</td><td class="text-center text-success fw-bold">ได้</td></tr>
+                <tr><td>แก้ยอดรับเงินย้อนหลัง / ดูผังย้อนหลัง</td><td class="text-center text-danger fw-bold">ซ่อน</td><td class="text-center text-success fw-bold">ได้</td></tr>
+                <tr><td>จัดการบัญชีพนักงาน &amp; สำรอง/กู้คืนข้อมูล</td><td class="text-center text-danger fw-bold">ซ่อน</td><td class="text-center text-success fw-bold">ได้</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="sec-2" class="section-card">
+      <div class="section-title">
+        <span><i class="bi bi-grid-3x3-gap-fill me-2 text-success"></i>2. ผังห้องพัก 26 ห้อง &amp; ความหมายสีการ์ดห้อง</span>
+        <span class="role-badge role-both">พนักงาน + เจ้าของ</span>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <div class="p-3 bg-light rounded-3 border h-100">
+            <div class="fw-bold text-primary small mb-1">อาคาร 1 (10 ห้อง — เตียงเดี่ยวทั้งหมด)</div>
+            <div class="small"><code>2-1, 3-1, 4-1, 5-1, 6-1, 7-1, 9-1, 10-1, 11-1, 12-1</code></div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-3 bg-light rounded-3 border h-100">
+            <div class="fw-bold text-primary small mb-1">อาคาร 2 (16 ห้อง — ไม่มีห้อง 13-2)</div>
+            <div class="small mb-1"><code>1-2, 2-2, 3-2, 4-2, 5-2, 6-2, 7-2, 8-2, 9-2, 10-2, 11-2, 12-2, 14-2, 15-2, 16-2, 17-2</code></div>
+            <div class="small text-info fw-bold">ห้องเตียงคู่ (4 ห้อง): <code>8-2, 10-2, 11-2, 12-2</code></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-2 mb-3">
+        <div class="col-6 col-md-3"><div class="swatch-box" style="background:#198754;">สีเขียว: ว่างพร้อมใช้</div></div>
+        <div class="col-6 col-md-3"><div class="swatch-box" style="background:#dc3545;">สีแดง: มีผู้เข้าพัก (กำลังพัก)</div></div>
+        <div class="col-6 col-md-3"><div class="swatch-box text-dark" style="background:#ffc107;">สีเหลือง: รอเช็คอินวันนี้</div></div>
+        <div class="col-6 col-md-3"><div class="swatch-box" style="background:#475569;">สีเทาเข้ม: ปิดซ่อมแซม</div></div>
+      </div>
+
+      <ul class="small mb-0">
+        <li><strong>ป้ายบนการ์ดห้อง:</strong> ป้าย <span class="badge bg-info text-dark">เตียงคู่</span>, <span class="badge" style="background:#6f42c1;">รายเดือน</span>, <span class="badge bg-primary">Agoda</span>, <span class="badge bg-danger">เลยกำหนดออก</span> (ครบวันเช็คเอาท์แล้ว), <span class="badge bg-warning text-dark">มีคิวจอง</span></li>
+        <li><strong>แถบกรอง &amp; ค้นหา:</strong> กรองดูเฉพาะ <em>ทั้งหมด / ว่างวันนี้ / กำลังพัก / มีคิวจอง / รอทำความสะอาด / ซ่อมแซม</em> และพิมพ์ชื่อ เบอร์ หรือเลขห้องในช่องค้นหาได้ทันที</li>
+        <li><strong>แท็บปฏิทินจอง:</strong> กดสลับไปดูตารางการจองแบบรายเดือนเพื่อวางแผนรับคิวจองล่วงหน้า</li>
+      </ul>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="sec-3" class="section-card">
+      <div class="section-title">
+        <span><i class="bi bi-door-open-fill me-2 text-primary"></i>3. งานหน้าฟรอนต์รายวัน (เช็คอิน / จองล่วงหน้า / เช็คเอาท์ / ยกเลิกจอง)</span>
+        <span class="role-badge role-both">พนักงาน + เจ้าของ</span>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <h6 class="fw-bold text-success">ก. เช็คอินลูกค้าเข้าพัก (Walk-in)</h6>
+          <ol class="small mb-2">
+            <li>กดที่การ์ดห้องว่าง → เลือกโหมด <strong>เช็คอิน (เข้าพักเลย)</strong> (กรอบและปุ่มสีเขียว)</li>
+            <li>กรอกชื่อลูกค้า, เบอร์โทร, เลขบัตร (ถ้าเคยพักแล้ว ระบบ CRM จะดึงข้อมูลเดิมมาช่วยเติมให้อัตโนมัติ)</li>
+            <li>เลือกวันที่เข้า–ออก (แสดงผลเป็นปี พ.ศ.), ระบุค่าห้องต่อคืน, เตียงเสริม (<code>฿150</code>/คืน สูงสุด 3 เตียง), สัตว์เลี้ยง (<code>฿100</code>/ตัว/คืน)</li>
+            <li>เลือกช่องทาง <strong>จองตรง</strong> หรือ <strong>Agoda</strong> (ถ้าเป็น Agoda จ่ายผ่านแพลตฟอร์มมาแล้ว ระบบจะไม่นำไปปนกับเงินสด/QR ส่งเวร)</li>
+            <li>เลือกวิธีชำระเงิน: <em>จ่ายครบทั้งหมด / จ่ายรายวัน / จ่ายวันสุดท้าย / ยังไม่จ่าย</em> และช่องทางรับเงิน (<em>เงินสด / โอน QR</em>) แล้วกด <strong>บันทึกเช็คอิน</strong></li>
+          </ol>
+        </div>
+        <div class="col-md-6">
+          <h6 class="fw-bold text-warning">ข. จองล่วงหน้า &amp; ยืนยันเช็คอินคิวจอง</h6>
+          <ol class="small mb-2">
+            <li>กดที่ห้อง → เลือก <strong>จองล่วงหน้า</strong> (กรอบและปุ่มสีเหลือง) → กรอกวันเข้า–ออกและมัดจำ (ถ้ามี) แล้วบันทึก</li>
+            <li>เมื่อถึงวันเข้าพัก การ์ดห้องจะเป็นสีเหลือง <em>รอเช็คอินวันนี้</em> → กดปุ่ม <strong>เช็คอิน</strong> จากคิวจอง ระบบจะเปิดหน้าต่างสรุปยอดรวม มัดจำที่จ่ายแล้ว และยอดคงเหลือที่ต้องเก็บเพิ่มหน้าเคาน์เตอร์</li>
+          </ol>
+          <div class="callout callout-warn small">
+            <strong>ระบบกันพลาด:</strong> หากห้องยังมีผู้เข้าพักเดิมอยู่ ระบบจะล็อกให้เลือกได้เฉพาะ <em>จองล่วงหน้า</em> เท่านั้น (ป้องกันการเช็คอินทับซ้อน) และหากตั้งวันเข้าเป็นวันนี้ในห้องว่างแต่เลือกโหมดจอง ระบบจะถามยืนยันก่อนบันทึกเสมอ
+          </div>
+        </div>
+        <div class="col-md-6">
+          <h6 class="fw-bold text-danger">ค. การเช็คเอาท์ (Check-out) รายวัน</h6>
+          <ul class="small mb-0">
+            <li>กดที่ห้องสีแดง → ตรวจสอบยอดค้างชำระ (หากมียอดค้างให้เลือกช่องทางรับเงิน <em>สด / QR</em> ก่อน) → กด <strong>Check-out</strong></li>
+            <li>ห้องจะเปลี่ยนสถานะทำความสะอาดเป็น <strong>รอทำความสะอาด</strong> อัตโนมัติ และบันทึกประวัติการเข้าพักเก็บไว้ให้เจ้าของตรวจสอบย้อนหลังได้</li>
+          </ul>
+        </div>
+        <div class="col-md-6">
+          <h6 class="fw-bold text-secondary">ง. ยกเลิกคิวจอง &amp; คืนมัดจำ</h6>
+          <ul class="small mb-0">
+            <li>กดปุ่มยกเลิกในรายการจอง → หากลูกค้าเคยจ่ายมัดจำไว้ (ไม่ใช่ Agoda) สามารถเลือกได้ 3 แบบ: <strong>คืนเงินสด</strong>, <strong>คืนโอน QR</strong>, หรือ <strong>ไม่คืนเงิน (ยึดมัดจำ)</strong> เพื่อบันทึกบัญชีกะปัจจุบันให้ตรงจริง</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="sec-4" class="section-card">
+      <div class="section-title">
+        <span><i class="bi bi-stars me-2" style="color:#fd7e14;"></i>4. ระบบทำความสะอาด (แม่บ้าน) &amp; ปิดซ่อมแซมห้อง</span>
+        <span class="role-badge role-both">พนักงาน + เจ้าของ</span>
+      </div>
+      <div class="row g-3 small">
+        <div class="col-md-6">
+          <h6 class="fw-bold">วิธีสลับสถานะทำความสะอาดใน 1 คลิก</h6>
+          <p class="mb-1">บนการ์ดห้องที่ไม่มีผู้เข้าพัก ให้กดที่ป้ายสถานะความสะอาดโดยตรง เพื่อวนสถานะทันที:</p>
+          <p class="mb-0"><span class="badge bg-success">ห้องสะอาด</span> → <span class="badge text-white" style="background:#fd7e14;">รอทำความสะอาด</span> → <span class="badge bg-warning text-dark">กำลังทำความสะอาด</span> → <span class="badge bg-success">ห้องสะอาด</span></p>
+        </div>
+        <div class="col-md-6">
+          <h6 class="fw-bold">หน้าต่างทำความสะอาด &amp; โหมดปิดซ่อมแซม</h6>
+          <ul class="mb-0">
+            <li>กดปุ่มสีส้ม <strong>ทำความสะอาด</strong> ด้านบน เพื่อดูรายการห้องที่รอแม่บ้านทั้งหมดในหน้าเดียว</li>
+            <li>หากห้องชำรุด (เช่น แอร์เสีย/ท่อรั่ว) กด <strong>ปิดซ่อมแซม</strong> พร้อมระบุหมายเหตุ ห้องจะกลายเป็นสีเทาเข้ม ตัดออกจากยอดห้องว่าง และป้องกันไม่ให้จองหรือเช็คอินผิดห้อง</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="sec-5" class="section-card">
+      <div class="section-title">
+        <span><i class="bi bi-receipt-cutoff me-2" style="color:#6f42c1;"></i>5. ระบบห้องพักรายเดือน &amp; พิมพ์ใบแจ้งค่าใช้จ่าย / ใบเสร็จ (ครึ่ง A4)</span>
+        <span class="role-badge role-both">พนักงาน + เจ้าของ</span>
+      </div>
+      <div class="row g-3 small">
+        <div class="col-md-6">
+          <h6 class="fw-bold">เช็คอินห้องรายเดือน &amp; เงินมัดจำ</h6>
+          <ul>
+            <li>ทุกห้องใน 26 ห้องสามารถเลือกประเภทการพักเป็น <strong>รายเดือน</strong> ได้</li>
+            <li>กรอกค่าเช่าห้องต่อเดือน และ <strong>เงินมัดจำรายเดือน</strong> (ระบบแยกเก็บมัดจำออกจากรายได้ประจำวัน ไม่นำไปปนกับยอดเงินส่งเวร)</li>
+            <li><strong>ค่าเช่าเฟอร์นิเจอร์ (<code>฿2,500</code>/เดือน):</strong> มีช่องติ๊ก <em>เช่าเฟอร์นิเจอร์เพิ่ม</em> หากลูกค้าไม่เอา ระบบจะไม่คิดเงินและซ่อนบรรทัดนี้ออกจากใบแจ้งหนี้/ใบเสร็จให้อัตโนมัติ</li>
+          </ul>
+        </div>
+        <div class="col-md-6">
+          <h6 class="fw-bold">ออกบิลรายเดือน พิมพ์บิลครึ่ง A4 &amp; ย้ายออก</h6>
+          <ul>
+            <li>กดปุ่ม <strong>บิลรายเดือน</strong> → เลือกห้อง → กรอกเลขมิเตอร์ไฟเก่า–ใหม่ (รองรับทศนิยม 1 ตำแหน่ง, เรตตั้งต้น <strong><code>฿9</code>/หน่วย</strong>), ค่าน้ำเหมาจ่าย (ตั้งต้น <code>฿100</code>)</li>
+            <li>กด <strong>พิมพ์ใบแจ้งค่าใช้จ่าย</strong> เพื่อส่งให้ลูกค้าก่อนจ่าย (ยังไม่บันทึกรับเงิน) หรือกด <strong>บันทึกบิล</strong> เมื่อรับเงินแล้วพิมพ์ <strong>ใบเสร็จรับเงิน</strong> (ครึ่ง A4 พิมพ์ย้อนหลังได้ตลอด) หรือกด <strong>ก๊อปข้อความส่ง LINE</strong></li>
+            <li><strong>ตอนย้ายออก (Check-out รายเดือน):</strong> ระบบคำนวณ <code>มัดจำ - (น้ำ + ไฟ + ค่าเสียหาย)</code> โดยส่วนที่หักจากมัดจำจะบันทึกแยกเป็น <em>หักมัดจำรายเดือน</em> และนับเฉพาะเงินส่วนต่างที่รับเพิ่มจริงเข้ายอดส่งเวรพนักงาน</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6 -->
+    <section id="sec-6" class="section-card">
+      <div class="section-title">
+        <span><i class="bi bi-arrow-left-right me-2 text-warning"></i>6. กติกาตัดกะเช้า–กะดึก &amp; ขั้นตอนกดปุ่ม "ส่งเวร"</span>
+        <span class="role-badge role-staff">พนักงานต้องทำทุกจบกะ</span>
+      </div>
+      <div class="row g-3 small">
+        <div class="col-md-6">
+          <h6 class="fw-bold">เวลาตัดรอบบัญชี 2 กะ (แยกยอดขาดจากกัน)</h6>
+          <ul>
+            <li><strong>กะเช้า:</strong> <code>08:01 – 17:00 น.</code></li>
+            <li><strong>กะดึก:</strong> <code>17:01 – 08:00 น.</code>ของเช้าวันถัดไป <em>(รายการช่วง 00:00 – 08:00 น. จะถูกนับเข้ากะดึกของวันก่อนหน้าอัตโนมัติ)</em></li>
+            <li>ยอดเงิน 2 กะแยกเก็บอิสระ กะใหม่เริ่มต้นที่ <code>฿0</code> เสมอ พนักงานไม่ต้องบวกเงินทอนหรือยอดกะก่อนหน้า</li>
+          </ul>
+          <div class="callout callout-info">
+            <strong>นับเฉพาะเงินที่จับต้องได้ในกะ:</strong> หน้าต่างส่งเวรจะสรุปเฉพาะ <strong>เงินสด + โอน QR</strong> ที่รับ/คืนในกะนี้เท่านั้น (ไม่รวม Agoda และไม่รวมมัดจำรายเดือน)
+          </div>
+        </div>
+        <div class="col-md-6">
+          <h6 class="fw-bold">ขั้นตอนเมื่อเปลี่ยนกะ (กดปุ่ม "ส่งเวร" สีเหลืองมุมขวาบน)</h6>
+          <ol class="mb-0">
+            <li>เมื่อถึงเวลา <code>17:01 น.</code> หรือ <code>08:01 น.</code> ระบบจะมีหน้าต่างเตือนเปลี่ยนกะเด้งขึ้นมาอัตโนมัติ (หรือกดปุ่ม <strong>ส่งเวร</strong> เองได้)</li>
+            <li>ตรวจสอบรายการรับ/คืนเงินทั้งหมดในกะ และสรุปสถานะห้อง (รอทำความสะอาด / รอเช็คอิน / เลยกำหนดออก)</li>
+            <li>นับเงินสดจริงในลิ้นชัก/ซอง แล้วกรอกในช่อง <strong>เงินสดที่นับได้จริง</strong> ระบบจะเทียบให้ทันทีว่า <em>ตรง / ขาด / เกิน</em></li>
+            <li>พิมพ์หมายเหตุฝากกะถัดไป (ถ้ามี เช่น ห้องไหนขอเช็คเอาท์สาย)</li>
+            <li>กด <strong>ยืนยันปิดกะส่งเวร</strong> → ระบบจะบันทึกใบส่งเวร, <strong>ส่งการ์ดสรุปแจ้งเตือนเข้า LINE เจ้าของทันที</strong>, และออกจากระบบให้อัตโนมัติเพื่อให้กะถัดไปล็อกอินชื่อตัวเองต่อ</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7 -->
+    <section id="sec-7" class="section-card">
+      <div class="section-title">
+        <span><i class="bi bi-shield-shaded me-2 text-warning"></i>7. ฟังก์ชันเฉพาะเจ้าของ (Owner)</span>
+        <span class="role-badge role-owner">เฉพาะเจ้าของ</span>
+      </div>
+      <div class="row g-3 small">
+        <div class="col-md-4">
+          <h6 class="fw-bold">สรุปรายได้ &amp; แก้ยอดย้อนหลัง</h6>
+          <p class="mb-0">กดปุ่ม <strong>สรุปรายได้</strong> เพื่อดูยอดแยกกะเช้า–กะดึก, ยอด Agoda, ยอดหักมัดจำรายเดือน, มัดจำถือครองรวม, กด <strong>Export Excel</strong> และปรับแก้ยอดเงิน/วิธีชำระย้อนหลังได้</p>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-bold">ดูผังห้องย้อนหลัง</h6>
+          <p class="mb-0">ใช้ช่อง <strong>ดูผังย้อนหลัง</strong> มุมขวาบน เลือกวันที่ พ.ศ. เพื่อดูว่าวันนั้นมีลูกค้าเข้าพักห้องไหนบ้าง (อิงจากข้อมูลที่ Check-out แล้ว)</p>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-bold">จัดการบัญชีพนักงาน &amp; สำรองข้อมูล</h6>
+          <p class="mb-0">ในเมนู <strong>ข้อมูล</strong>: สร้างบัญชีพนักงานใหม่ใน 1 คลิก (เช่น <code>DayShift</code>), กด <strong>ปิดสิทธิ์</strong> ทันทีเมื่อพนักงานลาออก (เตะออกจากระบบอัตโนมัติ), และ <strong>สำรอง/กู้คืนข้อมูล (JSON)</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 8 -->
+    <section id="sec-8" class="section-card">
+      <div class="section-title">
+        <span><i class="bi bi-chat-dots-fill me-2 text-success"></i>8. คู่มือ LINE Bot หลังบ้าน (Rich Menu &amp; การ์ดแจ้งเตือน)</span>
+        <span class="role-badge role-owner">เฉพาะเจ้าของ</span>
+      </div>
+      <div class="row g-3 small">
+        <div class="col-md-6">
+          <h6 class="fw-bold">6 ปุ่มลัดบน Rich Menu (กดปุ๊บ ตอบเป็นการ์ดทันที)</h6>
+          <ul class="mb-2">
+            <li><strong>ห้องว่าง:</strong> แยกห้องว่างอาคาร 1 / อาคาร 2 (ระบุห้องเตียงคู่), ห้องรอทำความสะอาด, ห้องมีผู้เข้าพัก</li>
+            <li><strong>ยอดเงินวันนี้:</strong> สรุปยอดรวม เงินสด, โอน QR, Agoda, แยกกะเช้า–ดึก และยอดมัดจำรายเดือน</li>
+            <li><strong>คิวจองวันนี้:</strong> การ์ดเลื่อนซ้าย–ขวา แสดงห้องเลยกำหนดเช็คเอาท์, รอเช็คอินวันนี้, จองล่วงหน้า พร้อมปุ่มกดโทรออก</li>
+            <li><strong>ห้องรายเดือน:</strong> การ์ดสรุปผู้เช่ารายเดือน ค่าเช่า เฟอร์นิเจอร์ มัดจำ และเลขมิเตอร์ล่าสุด</li>
+            <li><strong>ส่งเวรล่าสุด:</strong> ดูใบปิดกะส่งเวรล่าสุด ยอดสดนับจริง และหมายเหตุจากพนักงาน</li>
+            <li><strong>เปิดหน้าเว็บ:</strong> ลิงก์เข้าเว็บจัดการโรงแรมได้ทันที</li>
+          </ul>
+        </div>
+        <div class="col-md-6">
+          <h6 class="fw-bold">การแจ้งเตือนอัตโนมัติ &amp; การเพิ่ม LINE เจ้าของ</h6>
+          <ul>
+            <li><strong>แจ้งเตือนทันที:</strong> ทุกครั้งที่พนักงานกด <strong>ส่งเวร</strong> ในหน้าเว็บ บอทจะเด้งการ์ดสรุปยอดเงินสด–QR และสถานะห้องเข้า LINE เจ้าของทันที</li>
+            <li><strong>สรุปปิดกะอัตโนมัติตามเวลา:</strong> ส่งทุกวันเวลา <strong><code>08:05 น.</code></strong> (สรุปกะดึก) และ <strong><code>17:05 น.</code></strong> (สรุปกะเช้า)</li>
+            <li><strong>วิธีเพิ่มสิทธิ์ LINE ID ใหม่:</strong> แอดเพื่อน LINE Bot หลังบ้านแล้วพิมพ์คำว่า <code>myid</code> → นำรหัส <code>U...</code> ไปใส่ใน <code>OWNER_LINE_USER_IDS</code> (ระบบล็อกสิทธิ์ไม่ให้คนนอกเรียกดูข้อมูลโรงแรม)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 9 -->
+    <section id="sec-9" class="section-card">
+      <div class="section-title">
+        <span><i class="bi bi-check2-square me-2 text-primary"></i>9. เช็กลิสต์ประจำวัน &amp; คำถามที่พบบ่อย (FAQ)</span>
+        <span class="role-badge role-both">พนักงาน + เจ้าของ</span>
+      </div>
+      <div class="row g-3 small">
+        <div class="col-md-6">
+          <h6 class="fw-bold">เช็กลิสต์การทำงานของพนักงานหน้าฟรอนต์</h6>
+          <ol class="mb-0">
+            <li><strong>เริ่มกะ (08:01 หรือ 17:01):</strong> ล็อกอินด้วยชื่อเข้าใช้งานของตัวเอง + อ่านแถบหมายเหตุจากกะก่อนหน้า (ถ้ามี)</li>
+            <li><strong>ระหว่างกะ:</strong> รับเช็คอิน/เช็คเอาท์ให้ตรงช่องทาง (จองตรง vs Agoda, สด vs QR) และอัปเดตสถานะทำความสะอาดเมื่อแม่บ้านทำเสร็จ</li>
+            <li><strong>จบกะ:</strong> นับเงินสดจริง → กดปุ่ม <strong>ส่งเวร</strong> → กรอกยอดสดนับจริง + ฝากหมายเหตุ → กดยืนยันแล้วออกจากระบบ</li>
+          </ol>
+        </div>
+        <div class="col-md-6">
+          <h6 class="fw-bold">คำถามที่พบบ่อย (FAQ)</h6>
+          <ul class="mb-0">
+            <li><strong>เน็ตหลุดขณะบันทึกทำอย่างไร?</strong> ข้อมูลจะถูกพักไว้บนเครื่องชั่วคราวและมีแถบสีแดงแจ้งเตือนด้านบน พอเน็ตกลับมาให้กดปุ่ม <strong>ลองส่งใหม่</strong> ได้เลย</li>
+            <li><strong>ทำไมกรอกข้อมูลแล้วห้องไปอยู่ที่ "จอง"?</strong> มักเกิดจากห้องนั้นยังมีผู้เข้าพักเดิมค้างอยู่ (ยังไม่ได้กด Check-out) ระบบจึงล็อกเป็นจองล่วงหน้าให้ ให้กด Check-out ลูกค้าเดิมก่อนแล้วค่อยเช็คอินลูกค้าใหม่</li>
+            <li><strong>พนักงานลาออกต้องทำอย่างไร?</strong> ให้เจ้าของเข้าเมนู <em>ข้อมูล → จัดการบัญชีพนักงาน</em> แล้วกด <strong>ปิดสิทธิ์</strong> ชื่อเดิมทันที และสร้างชื่อใหม่ให้พนักงานคนใหม่</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="text-center text-muted small pb-4 no-print">
+    Hotel System PRO v7.0 — เฮือนพักถุงเงิน • คู่มือการใช้งานฉบับสมบูรณ์
+  </footer>
+</body>
+</html>
